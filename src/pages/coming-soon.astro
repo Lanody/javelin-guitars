@@ -1,0 +1,16 @@
+---
+// Target of the Shop and cart buttons while the shop is not open yet (SHOP_OPEN in src/lib/shop.ts).
+import Base from '../layouts/Base.astro';
+import { BUSINESS } from '../lib/seo';
+---
+<Base title="Shop – bald verfügbar | Javelin Guitars" description="Der Online-Shop von Javelin Guitars für Frässchablonen, Werkzeuge und Bausätze aus Siegen ist bald verfügbar." noindex>
+  <header class="page-head"><div class="wrap">
+    <div class="kicker">Coming soon</div>
+    <h1>Der Shop kommt bald.</h1>
+    <p>Hier entsteht gerade der neue Shop für Frässchablonen, Werkzeuge und Bausätze. Schau bald wieder vorbei. Bis dahin erreichst du mich per Mail, wenn du Fragen zu einem Produkt hast.</p>
+  </div></header>
+  <section class="section"><div class="wrap" style="display:flex;gap:10px;flex-wrap:wrap">
+    <a class="btn" href={`mailto:${BUSINESS.email}?subject=${encodeURIComponent('Anfrage zum Shop')}`}>Per Mail anfragen</a>
+    <a class="btn btn--ghost" href="/">Startseite</a>
+  </div></section>
+</Base>

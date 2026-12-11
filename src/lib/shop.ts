@@ -17,6 +17,13 @@ const shop = shopJson as unknown as { syncedAt: string; wcUrl: string; categorie
 
 export const WC_URL: string = (import.meta.env.PUBLIC_WC_URL || shop.wcUrl).replace(/\/$/, '');
 export const CART_URL = `${WC_URL}/cart/`;
+
+/** Shop not open yet: Shop and cart buttons lead to the coming-soon page. Set to true to open it. */
+export const SHOP_OPEN = false;
+export const COMING_SOON_URL = '/coming-soon/';
+/** Targets for the Shop buttons and the cart icon, depending on SHOP_OPEN. */
+export const SHOP_LINK = SHOP_OPEN ? '/shop/' : COMING_SOON_URL;
+export const CART_LINK = SHOP_OPEN ? CART_URL : COMING_SOON_URL;
 export const products = shop.products;
 export const categories = shop.categories;
 

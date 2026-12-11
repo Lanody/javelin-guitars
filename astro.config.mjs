@@ -8,7 +8,7 @@ const emptyPages = readdirSync('./src/data/pages')
   .map((f) => JSON.parse(readFileSync(`./src/data/pages/${f}`, 'utf8')))
   .filter((p) => p.empty)
   .map((p) => `/${p.slug}/`);
-const EXCLUDE = ['/404/', ...emptyPages];
+const EXCLUDE = ['/404/', '/coming-soon/', ...emptyPages];
 
 export default defineConfig({
   site: SITE,

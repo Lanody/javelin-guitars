@@ -4,7 +4,7 @@ import ProductCard from '../../components/ProductCard.astro';
 import Img from '../../components/Img.astro';
 import '../../styles/shop.css';
 import type { Product } from '../../lib/shop';
-import { products, CART_URL, priceLabel, formatPrice, categoryUrl, categoryName, plainText, productsIn, isAvailable, cleanDescription } from '../../lib/shop';
+import { products, CART_URL, CART_LINK, SHOP_OPEN, priceLabel, formatPrice, categoryUrl, categoryName, plainText, productsIn, isAvailable, cleanDescription } from '../../lib/shop';
 import { breadcrumbLd, metaDescription } from '../../lib/seo';
 import { productNotes } from '../../data/product-notes';
 
@@ -117,7 +117,7 @@ const slideSizes = '(max-width: 900px) 92vw, 600px';
           {note && <p class="pd__note">{note}</p>}
 
           {canBuy ? (
-            <form class="pd__buy" method="get" action={CART_URL}>
+            <form class="pd__buy" method="get" action={SHOP_OPEN ? CART_URL : CART_LINK} data-coming-soon={SHOP_OPEN ? undefined : ''}>
               <input type="hidden" name="add-to-cart" value={product.id} />
               {variable && <input type="hidden" name="variation_id" value="" />}
               {varAttrs.map((a) => (
@@ -195,6 +195,10 @@ const slideSizes = '(max-width: 900px) 92vw, 600px';
     }, { root: slides, threshold: 0.6 });
     [...slides.children].forEach((s) => io.observe(s));
   }
+
+  // ---- Shop not open yet: "In den Warenkorb" opens the coming-soon page without the cart parameters ----
+  const soonForm = document.querySelector<HTMLFormElement>('.pd__buy[data-coming-soon]');
+  soonForm?.addEventListener('submit', (e) => { e.preventDefault(); location.href = soonForm.getAttribute('action')!; });
 
   // ---- Variations ----
   type Variation = { id: number; attrs: Record<string, string | null>; price: string; inStock: boolean; image: { src: string; srcset: string; avif: string; large: string } | null };

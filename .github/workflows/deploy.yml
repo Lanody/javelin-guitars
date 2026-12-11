@@ -1,0 +1,51 @@
+# Baut die statische Seite und legt das fertige dist/ in den Branch "deploy".
+# Plesk (Git-Erweiterung) zieht nur diesen Branch; auf dem Server wird nichts gebaut.
+name: Build & Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # manuell auslösbar unter Actions → Build & Deploy → Run workflow
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+      # Bricht bei SEO-Fehlern ab: Ein fehlerhafter Build kommt nicht auf den Server.
+      - run: npm run audit
+
+      - name: dist/ in Branch "deploy" schreiben
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin deploy >/dev/null; then
+            git fetch --depth=1 origin deploy
+            git worktree add -B deploy out origin/deploy
+          else
+            git worktree add --orphan -b deploy out
+          fi
+          rsync -a --delete --exclude .git dist/ out/
+          cd out
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Keine Änderungen am Build."
+            exit 0
+          fi
+          git commit -q -m "Deploy ${GITHUB_SHA::7}"
+          git push origin deploy

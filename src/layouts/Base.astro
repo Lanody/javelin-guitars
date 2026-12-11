@@ -7,7 +7,7 @@ import Monogram from '../components/Monogram.astro';
 import Lightbox from '../components/Lightbox.astro';
 import Consent from '../components/Consent.astro';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-import { CART_URL, categoryUrl } from '../lib/shop';
+import { CART_LINK, SHOP_LINK, categoryUrl } from '../lib/shop';
 import { BUSINESS } from '../lib/seo';
 import { isDisabledPath } from '../data/disabled-pages';
 
@@ -107,8 +107,8 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
         </div>
       </nav>
       <div class="hdr__actions">
-        <a class="icon-btn" href={CART_URL} aria-label="Warenkorb"><Icon name="cart" size={19} /></a>
-        <a class="btn hdr__shop" href="/shop/">Shop</a>
+        <a class="icon-btn" href={CART_LINK} aria-label="Warenkorb"><Icon name="cart" size={19} /></a>
+        <a class="btn hdr__shop" href={SHOP_LINK}>Shop</a>
         <button class="icon-btn hdr__burger" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menü">
           <Icon name="menu" size={22} />
         </button>

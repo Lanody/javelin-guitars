@@ -53,7 +53,11 @@ Ein Deploy ist `npm run sync && npm run build && npm run audit`.
 
 Die URLs bleiben gleich (`/produkt/…`, `/product-category/…`, `/gitarren/` …), bestehende Links und Google-Einträge funktionieren also weiter.
 
-## Deployment: offene Entscheidung
+## Deployment
+
+**Aktuell (Testumgebung javelin-guitars.lanochaos.de, Plesk):** Jeder Push auf `main` startet die GitHub Action `.github/workflows/deploy.yml`. Sie baut die Seite, führt `npm run audit` aus und schreibt das fertige `dist/` in den Branch `deploy`. Bei SEO-Fehlern bricht sie ab, dann wird nichts deployt. Plesk zieht per Git-Webhook nur den Branch `deploy`. Auf dem Server wird nichts gebaut, die Plesk-Shell ist chrooted und hat kein Node. Manuell auslösen: GitHub → Actions → Build & Deploy → Run workflow.
+
+Plesk wertet `_headers` und `_redirects` nicht aus. Dort gilt stattdessen `public/.htaccess` mit denselben Weiterleitungen und Headern. Änderungen bitte in beiden Dateien pflegen.
 
 Die Seite ist reines statisches HTML. Sie läuft auf jedem Webspace oder CDN (Netlify, Cloudflare Pages, all-inkl usw.). WooCommerce muss für Warenkorb, Kasse und Admin erreichbar bleiben. Dafür gibt es zwei Wege:
 

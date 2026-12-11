@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { SHOP_LINK } from '../lib/shop';
 ---
 <Base title="Seite nicht gefunden | Javelin Guitars" noindex>
   <header class="page-head"><div class="wrap">
@@ -8,7 +9,7 @@ import Base from '../layouts/Base.astro';
     <p>Die Seite gibt es nicht (mehr). Vielleicht hilft ein Blick in den Shop oder auf die Startseite.</p>
   </div></header>
   <section class="section"><div class="wrap" style="display:flex;gap:10px;flex-wrap:wrap">
-    <a class="btn" href="/shop/">Zum Shop</a>
+    <a class="btn" href={SHOP_LINK}>Zum Shop</a>
     <a class="btn btn--ghost" href="/">Startseite</a>
   </div></section>
 </Base>

@@ -6,6 +6,7 @@ import Img from '../components/Img.astro';
 import Icon from '../components/Icon.astro';
 import YouTubePlayer from '../components/YouTubePlayer.astro';
 import { BUSINESS, breadcrumbLd } from '../lib/seo';
+import { SHOP_LINK } from '../lib/shop';
 import {
   channel, podcast, episodes, videos, latest, since, roundDown,
   episodeAnchor, episodeMeta, watchUrl, shortUrl, formatDate, videoLd, PODCAST_PATH, type Episode,
@@ -131,7 +132,7 @@ const playerId = (e: Episode) => `p-${e.id}`;
           <p>Hinter dem Podcast steht die Werkstatt von {BUSINESS.name} in Siegen: modulare Frässchablonen, Werkzeuge und Bausätze für dein eigenes Projekt – oder deine Gitarre und dein Bass nach Maß.</p>
         </div>
         <div class="cta__actions">
-          <a class="btn" href="/shop/">Zum Shop <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href={SHOP_LINK}>Zum Shop <span class="arrow" aria-hidden="true">→</span></a>
           <a class="btn btn--ghost" href="/gitarren/">Gitarre nach Maß</a>
           <a class="btn btn--ghost" href={`mailto:${BUSINESS.email}?subject=${encodeURIComponent('Podcast: Frage / Themenvorschlag')}`}>Themenvorschlag schicken</a>
         </div>

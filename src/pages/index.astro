@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import Monogram from '../components/Monogram.astro';
 import YouTubePlayer from '../components/YouTubePlayer.astro';
 import siteImages from '../data/site-images.json';
-import { bySlug, isAvailable, categoryUrl, productsIn } from '../lib/shop';
+import { bySlug, isAvailable, categoryUrl, productsIn, SHOP_LINK } from '../lib/shop';
 import { BUSINESS, organizationLd, websiteLd } from '../lib/seo';
 import { channel, podcast, episodes, latest, episodeMeta, roundDown, since, watchUrl, PODCAST_PATH } from '../lib/youtube';
 
@@ -39,7 +39,7 @@ const podList = episodes.slice(0, 5);
         <h1 class="hero__title">Gitarrenbau <span class="grad">aus Siegen.</span></h1>
         <p class="hero__lead">Eine kleine Werkstatt mit großem Anspruch: <strong>Gitarren und Bässe</strong>, gebaut, um repariert statt ersetzt zu werden. Dazu <strong>Schablonen und Werkzeuge</strong> für dein eigenes Projekt – und ein Podcast über alles, was die Gitarrenwelt gerade bewegt.</p>
         <div class="hero__ctas">
-          <a class="btn" href="/shop/">Schablonen &amp; Werkzeuge <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href={SHOP_LINK}>Schablonen &amp; Werkzeuge <span class="arrow" aria-hidden="true">→</span></a>
           <a class="btn btn--ghost" href="#podcast"><Icon name="youtube" size={18} /> Zum Podcast</a>
         </div>
         <ul class="hero__points">
@@ -142,7 +142,7 @@ const podList = episodes.slice(0, 5);
     <div class="wrap">
       <header class="head reveal">
         <div><div class="kicker">Für Selbstbauer</div><h2>Drauflegen. Fräsen. <span class="grad">Fertig.</span></h2></div>
-        <p class="head__note">Die Schablonen und Werkzeuge, mit denen in Siegen gebaut wird – für dein eigenes Projekt. <a class="link-arrow" href="/shop/">Zum Shop <span aria-hidden="true">→</span></a></p>
+        <p class="head__note">Die Schablonen und Werkzeuge, mit denen in Siegen gebaut wird – für dein eigenes Projekt. <a class="link-arrow" href={SHOP_LINK}>Zum Shop <span aria-hidden="true">→</span></a></p>
       </header>
       <div class="bento">
         {tiles.map((t) => (
