@@ -35,6 +35,8 @@ const {
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
 const year = new Date().getFullYear();
+// „Hirn aus – Fräse an!“ gehört zum DIY-Bereich; bei den Custom-Instrumenten passt ein eigener Slogan.
+const isDiy = /^\/(werkzeuge|kurse|shop|produkte|produkt|product-category)(\/|$)/.test(path);
 const ld = (Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).filter(Boolean);
 
 const nav = [
@@ -120,7 +122,7 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
   </main>
 
   <footer class="ftr">
-    <div class="ftr__slogan wrap" aria-hidden="true">Hirn aus – <span>Fräse an!</span></div>
+    <div class="ftr__slogan wrap" aria-hidden="true">{isDiy ? <>Hirn aus – <span>Fräse an!</span></> : <>Charakter, <span>der bleibt</span></>}</div>
     <div class="ftr__grid wrap">
       <div class="ftr__brand">
         <div class="ftr__logo"><Monogram size={58} class="ftr__mark" /><img src="/logo.webp" width="400" height="200" alt="Javelin Guitars" loading="lazy" /></div>
