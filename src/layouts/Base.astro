@@ -38,9 +38,7 @@ const year = new Date().getFullYear();
 const ld = (Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).filter(Boolean);
 
 const nav = [
-  { href: '/gitarren/', label: 'Gitarren' },
-  { href: '/baesse/', label: 'Bässe' },
-  { href: '/modelle/', label: 'Modelle' },
+  { href: '/gitarren/', label: 'Gitarren & Bässe' },
   { href: '/werkzeuge/', label: 'Werkzeuge' },
   { href: '/kurse/', label: 'Kurse' },
   { href: '/podcast/', label: 'Podcast' },
@@ -145,9 +143,8 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
       <div>
         <h2>Werkstatt</h2>
         <ul>
-          <li><a href="/gitarren/">E-Gitarren nach Maß</a></li>
-          <li><a href="/baesse/">E-Bässe nach Maß</a></li>
-          <li><a href="/modelle/">Korpusmodelle</a></li>
+          <li><a href="/gitarren/">E-Gitarren &amp; E-Bässe nach Maß</a></li>
+          <li><a href="/gitarren/#modelle">Korpusmodelle</a></li>
           {!isDisabledPath('/kurse/') && <li><a href="/kurse/">Gitarrenbau-Kurse</a></li>}
           <li><a href="/podcast/">Podcast „Irgendwas mit Gitarren!“</a></li>
           <li><a href="/ueber-javelin/">Über Javelin</a></li>

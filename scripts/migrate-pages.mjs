@@ -7,7 +7,7 @@ import { optimize, pictureHtml, saveMeta } from './lib/images.mjs';
 import { WC_URL, getText, localizeLinks, optimizeInlineImages } from './lib/wp.mjs';
 
 const OUT_DIR = path.resolve(import.meta.dirname, '../src/data/pages');
-const PAGES = ['gitarren', 'baesse', 'modelle', 'werkzeuge', 'kurse', 'ueber-javelin', 'impressum', 'datenschutzerklaerung', 'agb', 'widerrufsbelehrung'];
+const PAGES = ['gitarren', 'werkzeuge', 'kurse', 'ueber-javelin', 'impressum', 'datenschutzerklaerung', 'agb', 'widerrufsbelehrung'];
 
 const decode = (s = '') => s.replace(/&amp;/g, '&').replace(/&#8211;/g, '–').replace(/&#8217;/g, '’').replace(/&quot;/g, '"').replace(/&#039;/g, "'");
 

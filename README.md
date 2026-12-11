@@ -45,7 +45,7 @@ Ein Deploy ist `npm run sync && npm run build && npm run audit`.
 - `src/data/product-notes.ts`: kurze Hinweise unter der Kurzbeschreibung einzelner Produkte (derzeit: Kombinierbarkeit der Schablonen).
 - `src/pages/produkt/[slug].astro`: Produktseite mit Galerie, Varianten, Warenkorb-Übergabe und schema.org-Daten.
 - `src/pages/product-category/[slug].astro`, `produkte.astro`: Kategorien und alle Produkte (sortierbar).
-- `src/data/pages/*.json`: übernommene Inhaltsseiten (Gitarren, Bässe, Modelle, Werkzeuge, Kurse, Über, Rechtliches). Hier direkt bearbeiten.
+- `src/data/pages/*.json`: übernommene Inhaltsseiten (Gitarren & Bässe inkl. Korpusmodelle, Werkzeuge, Kurse, Über, Rechtliches). Hier direkt bearbeiten. Die früheren Seiten `/baesse/` und `/modelle/` sind in `/gitarren/` aufgegangen und leiten per 301 auf `#bass` bzw. `#modelle` um.
 - `src/data/disabled-pages.ts`: vorübergehend abgeschaltete Inhaltsseiten (derzeit: Kurse). Sie werden nicht gebaut und nirgends verlinkt; die alte URL leitet per 302 auf die Startseite um (`public/_redirects`).
 - `src/pages/podcast.astro`, `src/lib/youtube.ts`: Podcast „Irgendwas mit Gitarren!“ mit allen Folgen; auf der Startseite der Podcast-Block unter den Produkten.
 - `src/components/YouTubePlayer.astro`: Video-Player, der YouTube erst beim Klick auf Play lädt (youtube-nocookie.com). Bis dahin nur das eigene Vorschaubild: keine Cookies, keine Verbindung zu Google.

@@ -29,7 +29,7 @@ export default defineConfig({
       changefreq: 'weekly',
       serialize(item) {
         const path = new URL(item.url).pathname;
-        item.priority = path === '/' ? 1 : path === '/shop/' || /^\/(gitarren|baesse)\/$/.test(path) ? 0.9 : path.startsWith('/produkt/') || path.startsWith('/product-category/') ? 0.8 : 0.5;
+        item.priority = path === '/' ? 1 : path === '/shop/' || path === '/gitarren/' ? 0.9 : path.startsWith('/produkt/') || path.startsWith('/product-category/') ? 0.8 : 0.5;
         return item;
       },
     }),

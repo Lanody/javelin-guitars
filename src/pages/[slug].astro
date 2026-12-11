@@ -9,14 +9,7 @@ interface PageData { slug: string; title: string; description: string; layout: '
 
 // SEO overrides where the old pages had weak or missing titles/descriptions.
 const OVERRIDES: Record<string, { title?: string; description?: string; label?: string; image?: string; h1?: string }> = {
-  gitarren: { title: 'E-Gitarre nach Maß bauen lassen – 837 Grundformen | Javelin Guitars', label: 'E-Gitarren nach Maß', image: siteImages.heroBody.large },
-  baesse: { title: 'E-Bass nach Maß bauen lassen – 4, 5 & 6 Saiten | Javelin Guitars', label: 'E-Bässe nach Maß', image: siteImages.bassBody.large },
-  modelle: {
-    title: 'Korpusmodelle im Überblick – Gitarren-Bodies | Javelin Guitars',
-    description: 'Alle Javelin-Korpusformen im Überblick: von Windbreaker und Teleblaster bis Explorer- und V-Shapes. Kombinierbar mit 27 Kopfplatten, für Gitarre und Bass.',
-    label: 'Modelle',
-    h1: 'Korpusmodelle in der Übersicht',
-  },
+  gitarren: { title: 'E-Gitarre & E-Bass nach Maß bauen lassen | Javelin Guitars', label: 'Gitarren & Bässe nach Maß', image: siteImages.heroBody.large },
   werkzeuge: { title: 'Gitarrenbau-Werkzeuge & Frässchablonen | Javelin Guitars', label: 'Werkzeuge' },
   kurse: { title: 'Gitarrenbau-Kurs: Maschinenlehrgang online | Javelin Guitars', label: 'Kurse' },
   'ueber-javelin': { title: 'Über Javelin Guitars – Werkstatt, Herkunft & Vision', label: 'Über Javelin', image: siteImages.workbench.large },

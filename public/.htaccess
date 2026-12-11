@@ -13,6 +13,9 @@ ErrorDocument 404 /404.html
   RewriteRule ^kurse/?$        /           [R=302,L]
   RewriteRule ^newsletter/?$   /           [R=302,L]
   RewriteRule ^sample-page/?$  /           [R=301,L]
+  # Bässe und Modelle sind in /gitarren/ aufgegangen (NE: # nicht kodieren)
+  RewriteRule ^baesse/?$       /gitarren/#bass    [R=301,NE,L]
+  RewriteRule ^modelle/?$      /gitarren/#modelle [R=301,NE,L]
   RewriteRule ^shop/page/      /produkte/  [R=301,L]
   RewriteRule ^product/(.*)$   /produkt/$1 [R=301,L]
 </IfModule>

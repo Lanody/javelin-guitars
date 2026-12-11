@@ -7,5 +7,8 @@
 /kurse/        /                        302
 /newsletter/   /                        302
 /sample-page/  /                        301
+# Bässe und Modelle sind in /gitarren/ aufgegangen
+/baesse/       /gitarren/#bass          301
+/modelle/      /gitarren/#modelle       301
 /shop/page/*   /produkte/               301
 /product/*     /produkt/:splat          301
