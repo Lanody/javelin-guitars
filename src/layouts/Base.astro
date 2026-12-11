@@ -100,6 +100,7 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
       </a>
       <nav class="hdr__nav" id="site-menu" aria-label="Hauptmenü">
         <ul>
+          <li><a class="hdr__home" href="/" aria-current={path === '/' ? 'page' : undefined}><Icon name="home" size={18} /><span>Startseite</span></a></li>
           {nav.map((item) => <li><a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>)}
         </ul>
         <div class="hdr__social">
