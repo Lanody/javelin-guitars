@@ -15,7 +15,7 @@ export const BUSINESS = {
     instagram: 'https://www.instagram.com/javelinguitars',
     youtube: 'https://www.youtube.com/@JavelinGuitars',
   },
-  slogan: 'Hirn aus – Fräse an!',
+  slogan: 'Halt die Fräse!',
 };
 
 const abs = (site: URL, path: string) => new URL(path, site).href;

@@ -93,7 +93,6 @@ const firstCustomMeta = [formatDate(firstCustom.published), formatDuration(first
     <div class="wrap split">
       <div class="split__media reveal">
         <Img image={siteImages.workbench} alt="Gitarrenhals und Werkzeuge auf der Werkbank bei Javelin Guitars" sizes="(max-width: 900px) 92vw, 600px" />
-        <span class="split__tag">Hirn aus – Fräse an!</span>
       </div>
       <div class="split__copy reveal">
         <div class="kicker">Meine Werkstatt</div>
@@ -124,6 +123,7 @@ const firstCustomMeta = [formatDate(firstCustom.published), formatDuration(first
         {tiles.map((t) => (
           <a class:list={['tile', `tile--${t.size}`, 'reveal']} href={categoryUrl(t.slug)}>
             {t.img && <Img image={t.img} alt="" sizes="(max-width: 900px) 92vw, 600px" />}
+            {t.size === 'xl' && <span class="tile__tag" aria-hidden="true">Halt die Fräse!</span>}
             <div class="tile__content">
               <span class="tile__count">{count(t.slug)} Produkte</span>
               <h3>{t.title}</h3>
@@ -261,7 +261,6 @@ const firstCustomMeta = [formatDate(firstCustom.published), formatDuration(first
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 6vw, 88px); }
   .split__media { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 28px; border: 1px solid var(--line-strong); }
   .split__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .split__tag { position: absolute; left: 20px; bottom: 20px; padding: 10px 16px; border-radius: 999px; background: var(--grad); color: #1a1209; font-weight: 850; transform: rotate(-3deg); }
   .split__copy p { color: var(--muted); font-size: 1.1rem; }
   .split h2 { margin-bottom: 20px; }
   .checks { display: grid; gap: 12px; margin: 26px 0 34px; padding: 0; list-style: none; }
@@ -315,6 +314,7 @@ const firstCustomMeta = [formatDate(firstCustom.published), formatDuration(first
   .tile::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(11, 14, 14, 0.05) 20%, rgba(11, 14, 14, 0.92)); }
   .tile:hover { color: var(--ink); }
   .tile:hover :global(img) { transform: scale(1.07); }
+  .tile__tag { position: absolute; top: 20px; left: 20px; padding: 10px 16px; border-radius: 999px; background: var(--grad); color: #1a1209; font-weight: 850; transform: rotate(-3deg); }
   .tile__content { padding: clamp(20px, 2.4vw, 30px); }
   .tile__count { display: inline-block; margin-bottom: 10px; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: rgba(11, 14, 14, 0.5); backdrop-filter: blur(8px); font-size: 0.72rem; font-weight: 700; }
   .tile h3 { margin: 0 0 6px; font-size: clamp(1.3rem, 2.2vw, 1.8rem); font-weight: 800; letter-spacing: -0.03em; }
