@@ -18,9 +18,11 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Das Repo nutzt SHA-256-Hashes, damit kommt actions/checkout nicht zurecht.
+      - name: Repository holen
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -35,7 +37,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin deploy >/dev/null; then
-            git fetch --depth=1 origin deploy
+            git fetch --depth=1 origin deploy:refs/remotes/origin/deploy
             git worktree add -B deploy out origin/deploy
           else
             git worktree add --orphan -b deploy out
