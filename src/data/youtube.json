@@ -3,15 +3,114 @@
   "id": "UCIwGsf1SrS3WHN2MVSBad5A",
   "url": "https://www.youtube.com/@JavelinGuitars",
   "subscribeUrl": "https://www.youtube.com/@JavelinGuitars?sub_confirmation=1",
-  "videoCount": 202
+  "videoCount": 203
  },
  "podcast": {
   "title": "Irgendwas mit Gitarren!",
   "url": "https://www.youtube.com/playlist?list=PLEaRl6ni9y05-_tr_R2jhutj-BNA6aFVz",
-  "episodeCount": 50,
+  "episodeCount": 51,
   "firstPublished": "2023-08-15T20:55:56+00:00"
  },
  "episodes": [
+  {
+   "id": "tw3Ni1fGSvg",
+   "title": "Plastik-Gitarre für 119 € & meine neue Kleinserie!",
+   "label": null,
+   "published": "2026-12-11T08:00:04+00:00",
+   "duration": 4297,
+   "summary": "",
+   "chapters": [
+    {
+     "t": 0,
+     "label": "00:00",
+     "title": "Begrüßung"
+    },
+    {
+     "t": 36,
+     "label": "00:36",
+     "title": "Dragonball x Ibanez"
+    },
+    {
+     "t": 373,
+     "label": "6:13",
+     "title": "Eine Gitarre aus Plastik?!"
+    },
+    {
+     "t": 1459,
+     "label": "24:19",
+     "title": "Kai hat einen guten Punkt!"
+    },
+    {
+     "t": 1670,
+     "label": "27:50",
+     "title": "eine \"echte\" Einsteigergitarre"
+    },
+    {
+     "t": 2160,
+     "label": "36:00",
+     "title": "Behringer - was geht ab?"
+    },
+    {
+     "t": 2440,
+     "label": "40:40",
+     "title": "Fuzz Pedale & Settings"
+    },
+    {
+     "t": 2735,
+     "label": "45:35",
+     "title": "Irgendwas mit Kapitalismus"
+    },
+    {
+     "t": 3160,
+     "label": "52:40",
+     "title": "Die Lackierkabine steht!"
+    },
+    {
+     "t": 3267,
+     "label": "54:27",
+     "title": "Die Vaultcaster - Fallout x Fender"
+    },
+    {
+     "t": 3430,
+     "label": "57:10",
+     "title": "Die Les p0rn - der langersehnte Prototyp"
+    },
+    {
+     "t": 3600,
+     "label": "1:00:00",
+     "title": "ASAT - Adaptive Scale Alignment Technology"
+    },
+    {
+     "t": 3791,
+     "label": "1:03:11",
+     "title": "Zusammenfassung - was erwartet euch?"
+    },
+    {
+     "t": 3849,
+     "label": "1:04:09",
+     "title": "Was macht Javelin Guitars so anders?"
+    },
+    {
+     "t": 4113,
+     "label": "1:08:33",
+     "title": "meine Blaue Phase"
+    },
+    {
+     "t": 4185,
+     "label": "1:09:45",
+     "title": "Outro & Blabla"
+    }
+   ],
+   "thumb": {
+    "src": "/media/maxresdefault-62cd9fc1fd-800.webp",
+    "srcset": "/media/maxresdefault-62cd9fc1fd-400.webp 400w, /media/maxresdefault-62cd9fc1fd-800.webp 800w, /media/maxresdefault-62cd9fc1fd-1280.webp 1280w",
+    "avif": "/media/maxresdefault-62cd9fc1fd-400.avif 400w, /media/maxresdefault-62cd9fc1fd-800.avif 800w, /media/maxresdefault-62cd9fc1fd-1280.avif 1280w",
+    "width": 1280,
+    "height": 720,
+    "large": "/media/maxresdefault-62cd9fc1fd-1280.webp",
+    "orig": "https://i.ytimg.com/vi/tw3Ni1fGSvg/maxresdefault.jpg"
+   }
+  },
   {
    "id": "q9LZ1g8WCuE",
    "title": "Fender kauft G&L - und Behringer macht dicht?!",
@@ -966,96 +1065,10 @@
    "id": "vfwQi-i85z0",
    "title": "Fenders Anwälte äußern sich und es ist... 😣",
    "label": null,
-   "published": "2026-05-29T08:00:21+00:00",
+   "published": null,
    "duration": 2597,
-   "summary": "Guitar World ist ein Statement von Fender oder deren Anwälten zugeflogen. Wie? Das wird nicht erwähnt. ABER wenn das stimmt, was darin geäußert wird, dann müssen sich viele YouTuber anschnallen, denn sie haben sich dem puren Sensationalismus hingegeben um diese Kuh unnötigerweise auszuschlachten. Mit einem Namen wie \"Fender\" im Schlepptau muss man auch keine Eigenleistung mehr erbringen, das macht der Videotitel scho",
-   "chapters": [
-    {
-     "t": 0,
-     "label": "00:00",
-     "title": "Begrüßung"
-    },
-    {
-     "t": 40,
-     "label": "00:40",
-     "title": "Disclaimer"
-    },
-    {
-     "t": 155,
-     "label": "02:35",
-     "title": "die bisherige Timeline"
-    },
-    {
-     "t": 408,
-     "label": "06:48",
-     "title": "Guitar World veröffentlicht ein Statement"
-    },
-    {
-     "t": 535,
-     "label": "08:55",
-     "title": "Was beabsichtigt Fender?"
-    },
-    {
-     "t": 928,
-     "label": "15:28",
-     "title": "Quellenangabe von Guitar World"
-    },
-    {
-     "t": 995,
-     "label": "16:35",
-     "title": "Erste Gedanken zum Statement"
-    },
-    {
-     "t": 1178,
-     "label": "19:38",
-     "title": "Ungenauigkeiten im Urteil"
-    },
-    {
-     "t": 1305,
-     "label": "21:45",
-     "title": "Thomas Blug als Exempel"
-    },
-    {
-     "t": 1375,
-     "label": "22:55",
-     "title": "Ungereimtheiten"
-    },
-    {
-     "t": 1495,
-     "label": "24:55",
-     "title": "Fenders gutes Recht"
-    },
-    {
-     "t": 1607,
-     "label": "26:47",
-     "title": "Entwarnung oder Heimtücke?"
-    },
-    {
-     "t": 1654,
-     "label": "27:34",
-     "title": "Das Urteil im Real-Life"
-    },
-    {
-     "t": 1725,
-     "label": "28:45",
-     "title": "Fender im Todeskampf"
-    },
-    {
-     "t": 1829,
-     "label": "30:29",
-     "title": "Viele sind bewegt"
-    },
-    {
-     "t": 1950,
-     "label": "32:30",
-     "title": "Analogie zu Nintendo"
-    },
-    {
-     "t": 2160,
-     "label": "36:00",
-     "title": "Der Generationenkonflikt"
-    }
-   ],
+   "summary": "",
+   "chapters": [],
    "thumb": {
     "src": "/media/maxresdefault-b94711f5ea-800.webp",
     "srcset": "/media/maxresdefault-b94711f5ea-400.webp 400w, /media/maxresdefault-b94711f5ea-800.webp 800w, /media/maxresdefault-b94711f5ea-1280.webp 1280w",
@@ -1802,22 +1815,7 @@
     "large": "/media/maxresdefault-f7bdcff1fa-800.webp",
     "orig": "https://i.ytimg.com/vi/s8whZotunfg/maxresdefault.jpg"
    }
-  },
-  {
-   "id": "i6YqTWKh1q4",
-   "title": "Die beste Gitarre auf der Guitar Summit 2026",
-   "published": "2026-09-26T12:09:53+00:00",
-   "short": true,
-   "thumb": {
-    "src": "/media/maxresdefault-239cddfd80-800.webp",
-    "srcset": "/media/maxresdefault-239cddfd80-400.webp 400w, /media/maxresdefault-239cddfd80-800.webp 800w",
-    "avif": "/media/maxresdefault-239cddfd80-400.avif 400w, /media/maxresdefault-239cddfd80-800.avif 800w",
-    "width": 800,
-    "height": 450,
-    "large": "/media/maxresdefault-239cddfd80-800.webp",
-    "orig": "https://i.ytimg.com/vi/i6YqTWKh1q4/maxresdefault.jpg"
-   }
   }
  ],
- "syncedAt": "2026-12-10T23:08:31.209Z"
+ "syncedAt": "2026-12-11T20:59:35.441Z"
 }
