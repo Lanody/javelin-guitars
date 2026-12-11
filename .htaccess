@@ -24,6 +24,12 @@ ErrorDocument 404 /404.html
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   Header always set X-Frame-Options "SAMEORIGIN"
 
+  # Test-Stage nicht indexieren. Greift nur auf lanochaos.de, die Live-Domain
+  # bleibt unberührt, beim Umzug muss also nichts entfernt werden.
+  <If "%{HTTP_HOST} =~ /lanochaos\.de$/">
+    Header always set X-Robots-Tag "noindex, nofollow"
+  </If>
+
   # Dateinamen enthalten einen Hash bzw. ändern sich nie → ein Jahr cachen
   <If "%{REQUEST_URI} =~ m#^/(_astro|media)/#">
     Header set Cache-Control "public, max-age=31536000, immutable"
