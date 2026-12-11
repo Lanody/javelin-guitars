@@ -7,7 +7,8 @@ import YouTubePlayer from '../components/YouTubePlayer.astro';
 import siteImages from '../data/site-images.json';
 import { bySlug, isAvailable, categoryUrl, productsIn, SHOP_LINK } from '../lib/shop';
 import { BUSINESS, organizationLd, websiteLd } from '../lib/seo';
-import { channel, podcast, episodes, latest, episodeMeta, roundDown, since, watchUrl, PODCAST_PATH } from '../lib/youtube';
+import { channel, podcast, episodes, latest, episodeMeta, roundDown, since, watchUrl, formatDate, formatDuration, PODCAST_PATH } from '../lib/youtube';
+import firstCustom from '../data/first-custom.json';
 
 const site = Astro.site!;
 const hero = siteImages.heroBody;
@@ -21,10 +22,11 @@ const tiles = [
   { slug: 'bausaetze', title: 'Bausätze & Bodies', text: 'Korpus und Hals nach deiner Konfiguration, bereit für dein Finish.', img: firstImage('bausatz-body'), size: 'wide' },
 ];
 const podList = episodes.slice(0, 5);
+const firstCustomMeta = [formatDate(firstCustom.published), formatDuration(firstCustom.duration)].filter(Boolean).join(' · ');
 ---
 <Base
-  title="Javelin Guitars – Gitarrenbau aus Siegen, Schablonen & Podcast"
-  description="Gitarrenbau aus Siegen: Gitarren und Bässe nach Maß, gebaut, um repariert statt ersetzt zu werden. Dazu Frässchablonen, Werkzeuge und ein Podcast."
+  title="Javelin Guitars – Custom-Gitarren & Bässe nach Maß aus Siegen"
+  description="Custom-Gitarren und Bässe nach Maß aus Siegen: nachhaltig, modular und leicht zu reparieren, mit eigenem Charakter und zu einem fairen Preis."
   preload={{ avif: hero.avif, srcset: hero.srcset, sizes: heroSizes }}
   jsonLd={[organizationLd(site), websiteLd(site)]}
 >
@@ -33,19 +35,17 @@ const podList = episodes.slice(0, 5);
     <div class="hero__bg" aria-hidden="true"></div>
     <div class="wrap hero__grid">
       <div class="hero__copy">
-        {latest
-          ? <a class="hero__eyebrow" href="#podcast"><span class="pulse" aria-hidden="true"></span><b>Neu im Podcast</b><span class="hero__eyebrow-t">{latest.title}</span></a>
-          : <p class="hero__eyebrow"><span class="pulse" aria-hidden="true"></span>Werkstatt Siegen · Handgefertigt</p>}
-        <h1 class="hero__title">Gitarrenbau <span class="grad">aus Siegen.</span></h1>
-        <p class="hero__lead">Eine kleine Werkstatt mit großem Anspruch: <strong>Gitarren und Bässe</strong>, gebaut, um repariert statt ersetzt zu werden. Dazu <strong>Schablonen und Werkzeuge</strong> für dein eigenes Projekt – und ein Podcast über alles, was die Gitarrenwelt gerade bewegt.</p>
+        <a class="hero__eyebrow" href="#bernd-custom"><span class="pulse" aria-hidden="true"></span><b>Die erste Javelin Custom</b><span class="hero__eyebrow-t">Die Bernd Custom ist fertig</span></a>
+        <h1 class="hero__title">Gitarren <span class="grad">nach Maß.</span></h1>
+        <p class="hero__lead"><strong>Custom-Gitarren und -Bässe</strong> aus meiner Werkstatt in Siegen: nachhaltig, modular und leicht zu reparieren, mit eigenem Charakter und zu einem <strong>fairen Preis</strong>.</p>
         <div class="hero__ctas">
-          <a class="btn" href={SHOP_LINK}>Schablonen &amp; Werkzeuge <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="btn btn--ghost" href="#podcast"><Icon name="youtube" size={18} /> Zum Podcast</a>
+          <a class="btn" href="/gitarren/">Gitarre nach Maß <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost" href="/baesse/">Bass nach Maß</a>
         </div>
         <ul class="hero__points">
           <li>Handgefertigt in Siegen</li>
-          <li>Nachhaltig &amp; reparierbar</li>
-          <li>Direkter Draht zum Erbauer</li>
+          <li>Modular &amp; reparierbar</li>
+          <li>Fair kalkuliert</li>
         </ul>
       </div>
 
@@ -65,6 +65,29 @@ const podList = episodes.slice(0, 5);
     </div>
   </section>
 
+  <!-- ============ BERND CUSTOM ============ -->
+  <section class="section-l custom" id="bernd-custom" aria-labelledby="custom-title">
+    <div class="wrap custom__grid">
+      <div class="custom__media reveal">
+        <YouTubePlayer id="custom-player" video={firstCustom} meta={firstCustomMeta} sizes="(max-width: 900px) 92vw, 720px" badge="Javelin Custom Nr. 01" />
+      </div>
+      <div class="custom__copy reveal">
+        <div class="kicker">Die erste offizielle Javelin Custom</div>
+        <h2 id="custom-title">Die Bernd <span class="grad">Custom.</span></h2>
+        <p>Sie ist fertig: Die erste offizielle Javelin Custom hat die Werkstatt verlassen und ist auf dem Weg zu Bernd. Im Video siehst du sie, bevor sie das Haus verlässt.</p>
+        <dl class="custom__facts">
+          <div><dt>Nummer</dt><dd>01</dd></div>
+          <div><dt>Gebaut in</dt><dd>Siegen</dd></div>
+          <div><dt>Besitzer</dt><dd>Bernd</dd></div>
+        </dl>
+        <div class="hero__ctas">
+          <a class="btn" href="#kontakt">Deine Custom anfragen <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="link-arrow" href={watchUrl(firstCustom.id)} rel="noopener"><Icon name="youtube" size={18} /> Auf YouTube <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ WERKSTATT ============ -->
   <section class="section-l section-l--alt">
     <div class="wrap split">
@@ -77,7 +100,7 @@ const podList = episodes.slice(0, 5);
         <h2>Klein, persönlich und <span class="grad">nachhaltig.</span></h2>
         <p>Javelin ist keine Fabrik, sondern die Werkstatt von {BUSINESS.founder} in Siegen. Hier entstehen Korpusse, Hälse, Oberflächen und Setup – für E-Gitarren und E-Bässe nach Maß.</p>
         <ul class="checks">
-          <li>Reparierbar statt Wegwerfware: Schaltpläne, offene Maße, Standardteile und Ersatzteile auf Anfrage</li>
+          <li>Modular und reparierbar: Schaltpläne, offene Maße, Standardteile und Ersatzteile auf Anfrage</li>
           <li>Ehrliche Herkunft: Was in Siegen entsteht und was von Partnern kommt, steht offen da</li>
           <li>Du sprichst direkt mit dem, der dein Instrument baut</li>
         </ul>
@@ -94,8 +117,8 @@ const podList = episodes.slice(0, 5);
   <section class="section-l">
     <div class="wrap">
       <header class="head reveal">
-        <div><div class="kicker">Für Selbstbauer</div><h2>Drauflegen. Fräsen. <span class="grad">Fertig.</span></h2></div>
-        <p class="head__note">Die Schablonen und Werkzeuge, mit denen in Siegen gebaut wird – für dein eigenes Projekt. <a class="link-arrow" href={SHOP_LINK}>Zum Shop <span aria-hidden="true">→</span></a></p>
+        <div><div class="kicker">Für Selbstbauer</div><h2>Lieber selbst <span class="grad">bauen?</span></h2></div>
+        <p class="head__note">Mit denselben Schablonen und Werkzeugen, mit denen jede Javelin entsteht, setzt du auch dein eigenes Projekt um. <a class="link-arrow" href={SHOP_LINK}>Zum Shop <span aria-hidden="true">→</span></a></p>
       </header>
       <div class="bento">
         {tiles.map((t) => (
@@ -120,10 +143,10 @@ const podList = episodes.slice(0, 5);
       <div class="wrap">
         <header class="head reveal">
           <div>
-            <div class="kicker">Der Javelin-Podcast auf YouTube <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+            <div class="kicker">Lern den Erbauer kennen <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
             <h2 id="pod-title">Irgendwas mit <span class="grad">Gitarren!</span></h2>
           </div>
-          <p class="head__note">Kevin und Kai über das, was die Gitarrenwelt gerade bewegt: Branchen-News von Fender bis Thomann, Gitarrenbau und alles dazwischen. Ungefiltert und mit Meinung.</p>
+          <p class="head__note">Im Podcast sprechen Kevin und Kai über Neuigkeiten aus der Gitarrenwelt, über Gitarrenbau und darüber, wie es mit Javelin weitergeht. Ungefiltert und mit Meinung.</p>
         </header>
         <div class="pod__grid">
           <div class="pod__main reveal">
@@ -161,16 +184,16 @@ const podList = episodes.slice(0, 5);
   )}
 
   <!-- ============ KONTAKT ============ -->
-  <section class="section-l">
+  <section class="section-l" id="kontakt">
     <div class="wrap">
       <div class="contact reveal">
         <div>
-          <div class="kicker">Direkter Draht</div>
-          <h2>Fragen landen direkt bei mir.</h2>
-          <p>Bei Javelin sprichst du mit {BUSINESS.founder} – mit dem, der die Schablonen entwickelt und dein Instrument baut. Besuche in der Werkstatt in Siegen sind nach telefonischer Absprache möglich.</p>
+          <div class="kicker">Deine Custom</div>
+          <h2>Deine Javelin beginnt mit einem Gespräch.</h2>
+          <p>Erzähl mir, was du dir vorstellst: Form, Holz, Tonabnehmer, Budget. Du sprichst direkt mit {BUSINESS.founder}, der dein Instrument auch baut. Besuche in der Werkstatt in Siegen sind nach telefonischer Absprache möglich.</p>
         </div>
         <div class="contact__actions">
-          <a class="btn" href={`mailto:${BUSINESS.email}?subject=${encodeURIComponent('Anfrage an Javelin')}`}>E-Mail schreiben <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href={`mailto:${BUSINESS.email}?subject=${encodeURIComponent('Anfrage Custom-Gitarre')}`}>E-Mail schreiben <span class="arrow" aria-hidden="true">→</span></a>
           <a class="btn btn--ghost" href={`tel:${BUSINESS.phone.replace(/\s/g, '')}`}>{BUSINESS.phoneDisplay}</a>
         </div>
       </div>
@@ -245,6 +268,17 @@ const podList = episodes.slice(0, 5);
   .checks li { position: relative; padding-left: 36px; }
   .checks li::before { content: '✓'; position: absolute; left: 0; top: 1px; display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: rgba(41, 170, 161, 0.18); color: var(--teal-2); font-size: 0.8rem; font-weight: 900; }
 
+  /* Bernd Custom */
+  .custom__grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 72px); }
+  .custom__media { border-radius: 22px; box-shadow: 0 40px 100px -40px rgba(242, 154, 46, 0.45), 0 30px 60px -30px rgba(0, 0, 0, 0.9); }
+  .custom h2 { margin: 0 0 20px; font-size: clamp(2.4rem, 5.4vw, 4.6rem); font-weight: 850; line-height: 0.98; letter-spacing: -0.045em; }
+  .custom__copy p { margin: 0; color: var(--muted); font-size: 1.1rem; }
+  .custom__facts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 26px 0 30px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); }
+  .custom__facts div { display: flex; flex-direction: column-reverse; padding: 14px 16px; }
+  .custom__facts div + div { border-left: 1px solid var(--line); }
+  .custom__facts dd { margin: 0; font-size: clamp(1.3rem, 2.2vw, 1.7rem); font-weight: 850; line-height: 1; letter-spacing: -0.03em; }
+  .custom__facts dt { margin-top: 6px; color: var(--muted); font-size: 0.76rem; }
+
   /* Podcast */
   .pod { position: relative; isolation: isolate; overflow: hidden; }
   .pod__glow { position: absolute; inset: 0; z-index: -1; background: radial-gradient(760px 460px at 18% 40%, rgba(41, 170, 161, 0.2), transparent 70%), radial-gradient(600px 420px at 92% 85%, rgba(242, 154, 46, 0.13), transparent 70%); }
@@ -273,7 +307,7 @@ const podList = episodes.slice(0, 5);
   .pod__ctas { display: flex; flex-wrap: wrap; gap: 10px; }
 
   /* Bento (DIY) */
-  .bento { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 280px; gap: 16px; }
+  .bento { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 220px; gap: 16px; }
   .tile { position: relative; display: flex; align-items: flex-end; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); color: var(--ink); text-decoration: none; isolation: isolate; }
   .tile--xl { grid-column: span 2; grid-row: span 2; }
   .tile--wide { grid-column: span 2; }
@@ -297,7 +331,7 @@ const podList = episodes.slice(0, 5);
   /* ---------- Responsive ---------- */
   @media (max-width: 900px) {
     /* minmax(0, …): lange Inhalte (z. B. Folgentitel) dürfen die Spalte nicht verbreitern */
-    .hero__grid, .split, .contact, .pod__grid { grid-template-columns: minmax(0, 1fr); }
+    .hero__grid, .split, .contact, .pod__grid, .custom__grid { grid-template-columns: minmax(0, 1fr); }
     .hero__visual { max-width: 520px; margin: 24px auto 0; width: 100%; }
     .hero__sticker { right: -6px; width: 120px; height: 120px; }
     .hero__sticker text { font-size: 15px; }
