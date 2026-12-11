@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import '../../styles/shop.css';
+import type { Category } from '../../lib/shop';
+import { categories, productsIn, categoryUrl, plainText, productUrl } from '../../lib/shop';
+import { categorySeo } from '../../data/categories';
+import { breadcrumbLd, itemListLd, metaDescription } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return categories.map((category) => ({ params: { slug: category.slug }, props: { category } }));
+}
+const { category } = Astro.props as { category: Category };
+const site = Astro.site!;
+const list = productsIn(category.slug);
+const seo = categorySeo[category.slug];
+const intro = seo?.intro || plainText(category.description || '');
+const others = categories.filter((c) => c.slug !== category.slug && c.count > 0 && c.parent === 0);
+const first = list.find((p) => p.images[0])?.images[0];
+---
+<Base
+  title={seo?.title ?? `${category.name} | Javelin Guitars Shop`}
+  description={metaDescription(intro || `${category.name} im Javelin Shop: ${list.length} Produkte direkt aus der Werkstatt in Siegen.`)}
+  image={first?.large}
+  jsonLd={[
+    breadcrumbLd(site, [['Shop', '/shop/'], [category.name, Astro.url.pathname]]),
+    itemListLd(site, seo?.h1 ?? category.name, list.map((p) => ({ name: p.name, path: productUrl(p) }))),
+  ]}
+>
+  <div class="jg2-root">
+    <header class="page-head"><div class="jg2-wrap">
+      <ol class="breadcrumb"><li><a href="/">Start</a></li><li><a href="/shop/">Shop</a></li><li aria-current="page">{category.name}</li></ol>
+      <h1>{seo?.h1 ?? category.name}</h1>
+      {intro && <p>{intro}</p>}
+    </div></header>
+    <section class="section"><div class="jg2-wrap">
+      <nav class="jg2-filterbar" aria-label="Weitere Kategorien">
+        {others.map((c) => <a class="jg2-filter" href={categoryUrl(c.slug)}>{c.name}</a>)}
+      </nav>
+      <div class="jg2-resultline"><h2 class="result-h">{list.length} {list.length === 1 ? 'Produkt' : 'Produkte'}</h2><a href="/produkte/">Alle Shopprodukte →</a></div>
+      {list.length
+        ? <div class="jg2-products">{list.map((p, i) => <ProductCard product={p} eager={i < 4} />)}</div>
+        : <p class="notice">In dieser Kategorie gibt es gerade keine Produkte. <a href="/shop/">Zurück zum Shop</a></p>}
+      {seo?.text && (
+        <section class="seo-text">
+          <h2>{seo.h1}: gut zu wissen</h2>
+          {seo.text.map((t) => <p>{t}</p>)}
+        </section>
+      )}
+    </div></section>
+  </div>
+</Base>
+
+<style>
+  .result-h { margin: 0; font-size: inherit; font-weight: inherit; letter-spacing: inherit; }
+</style>

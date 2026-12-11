@@ -1,0 +1,47 @@
+---
+// Minimal consent banner. Only rendered when an analytics ID is configured
+// (PUBLIC_GA_ID). Google's tag is loaded *after* consent, never before.
+// Without an ID the site sets no cookies at all, so no banner is needed.
+const gaId = import.meta.env.PUBLIC_GA_ID;
+---
+{gaId && (
+  <div class="consent" hidden data-ga={gaId} role="dialog" aria-labelledby="consent-title">
+    <p id="consent-title" class="consent__title">Wir sind im Internet, also gibt's Cookies!</p>
+    <p>Notwendige Cookies (z. B. für deinen Warenkorb) sind immer aktiv. Mit „Statistik erlauben" hilfst du mir per Google Analytics zu verstehen, wie die Seite genutzt wird. Details in der <a href="/datenschutzerklaerung/">Datenschutzerklärung</a>.</p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--ghost" data-consent="denied">Nur notwendige</button>
+      <button type="button" class="btn" data-consent="granted">Statistik erlauben</button>
+    </div>
+  </div>
+)}
+
+<script>
+  const box = document.querySelector<HTMLElement>('.consent');
+  if (box) {
+    const KEY = 'jv-consent';
+    const load = () => {
+      const id = box.dataset.ga!;
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+      document.head.append(s);
+      const w = window as any;
+      w.dataLayer = w.dataLayer || [];
+      w.gtag = function () { w.dataLayer.push(arguments); };
+      w.gtag('js', new Date());
+      w.gtag('config', id, { anonymize_ip: true });
+    };
+    const choice = localStorage.getItem(KEY);
+    if (choice === 'granted') load();
+    else if (!choice) box.hidden = false;
+
+    box.addEventListener('click', (e) => {
+      const value = (e.target as HTMLElement).closest<HTMLElement>('[data-consent]')?.dataset.consent;
+      if (!value) return;
+      localStorage.setItem(KEY, value);
+      box.hidden = true;
+      if (value === 'granted') load();
+    });
+    document.querySelector('[data-consent-open]')?.addEventListener('click', () => { box.hidden = false; });
+  }
+</script>

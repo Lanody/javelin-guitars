@@ -1,0 +1,298 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Img from '../../components/Img.astro';
+import '../../styles/shop.css';
+import type { Product } from '../../lib/shop';
+import { products, CART_URL, priceLabel, formatPrice, categoryUrl, categoryName, plainText, productsIn, isAvailable, cleanDescription } from '../../lib/shop';
+import { breadcrumbLd, metaDescription } from '../../lib/seo';
+import { productNotes } from '../../data/product-notes';
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+const { product } = Astro.props as { product: Product };
+const site = Astro.site!;
+const variable = product.type === 'variable';
+const varAttrs = product.attributes.filter((a) => a.variation && a.param);
+const infoAttrs = product.attributes.filter((a) => !a.variation);
+const mainCat = product.categories[0];
+const related = (mainCat ? productsIn(mainCat) : []).filter((p) => p.slug !== product.slug && isAvailable(p)).slice(0, 4);
+const canBuy = product.inStock && product.purchasable;
+const used = product.categories.includes('gebraucht');
+const catName = mainCat ? categoryName(mainCat) : 'Shop';
+const description = metaDescription(
+  `${product.name} ${canBuy ? `für ${priceLabel(product)}` : ''} bei Javelin Guitars aus Siegen. ${plainText(product.shortDescription || product.description)}`,
+);
+// Keep titles short enough for search results (~65 characters).
+const title = [`${product.name} – ${catName} | Javelin Guitars`, `${product.name} | Javelin Guitars`].find((t) => t.length <= 65) ?? product.name;
+const descriptionHtml = cleanDescription(product.description);
+const shortHtml = cleanDescription(product.shortDescription);
+const pageUrl = new URL(Astro.url.pathname, site).href;
+const multi = variable && product.variations.length > 1;
+const note = productNotes[product.slug];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    '@id': pageUrl + '#product',
+    name: product.name,
+    url: pageUrl,
+    description: plainText(product.description || product.shortDescription).slice(0, 5000),
+    image: product.images.map((i) => new URL(i.large, site).href),
+    sku: product.sku || String(product.id),
+    category: product.categories.map(categoryName).join(' > '),
+    brand: { '@type': 'Brand', name: product.brands[0] ?? 'Javelin Guitars' },
+    offers: {
+      '@type': multi ? 'AggregateOffer' : 'Offer',
+      priceCurrency: 'EUR',
+      ...(multi
+        ? { lowPrice: (product.priceMin / 100).toFixed(2), highPrice: (product.priceMax / 100).toFixed(2), offerCount: product.variations.length }
+        : { price: (product.priceMin / 100).toFixed(2) }),
+      availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      itemCondition: used ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition',
+      url: pageUrl,
+      seller: { '@id': new URL('/#organization', site).href },
+    },
+  },
+  breadcrumbLd(site, [['Shop', '/shop/'], ...(mainCat ? [[catName, categoryUrl(mainCat)] as [string, string]] : []), [product.name, Astro.url.pathname]]),
+];
+const img0 = product.images[0];
+const slideSizes = '(max-width: 900px) 92vw, 600px';
+---
+<Base
+  title={title}
+  description={description}
+  image={img0?.large}
+  imageAlt={product.name}
+  ogType="product"
+  lightbox
+  jsonLd={jsonLd}
+  preload={img0 ? { avif: img0.avif, srcset: img0.srcset, sizes: slideSizes } : undefined}
+>
+  <div class="jg2-root pd">
+    <div class="jg2-wrap">
+      <ol class="breadcrumb">
+        <li><a href="/shop/">Shop</a></li>
+        {mainCat && <li><a href={categoryUrl(mainCat)}>{categoryName(mainCat)}</a></li>}
+        <li aria-current="page">{product.name}</li>
+      </ol>
+
+      <div class="pd__grid">
+        <div class="pd__gallery" data-gallery>
+          <div class="pd__slides" id="slides">
+            {product.images.map((img, i) => (
+              <a class="pd__slide" href={img.large} data-caption={product.name}>
+                <Img
+                  image={img}
+                  alt={img.alt && img.alt !== product.name ? `${product.name} – ${img.alt}` : `${product.name} – Ansicht ${i + 1}`}
+                  sizes={slideSizes}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={i === 0 ? 'high' : undefined}
+                  data-src={img.src} data-srcset={img.srcset} data-avif={img.avif}
+                />
+              </a>
+            ))}
+            {product.images.length === 0 && <div class="pd__placeholder">Kein Bild vorhanden</div>}
+          </div>
+          {product.images.length > 1 && (
+            <div class="pd__thumbs" role="group" aria-label="Bild auswählen">
+              {product.images.map((img, i) => (
+                <button type="button" data-slide={i} aria-label={`Bild ${i + 1} von ${product.images.length}`} aria-current={i === 0 ? 'true' : undefined}>
+                  <Img image={img} alt="" sizes="72px" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div class="pd__info">
+          <div class="jg2-kicker">{product.categories.map((c, i) => <>{i > 0 && ' · '}<a href={categoryUrl(c)}>{categoryName(c)}</a></>)}</div>
+          <h1>{product.name}</h1>
+          <p class="pd__price"><span id="price" data-default={priceLabel(product)}>{priceLabel(product)}</span></p>
+          <p class="pd__tax">inkl. 19 % MwSt. zzgl. <a href="/agb/">Versandkosten</a></p>
+
+          {shortHtml && <div class="pd__short" set:html={shortHtml} />}
+          {note && <p class="pd__note">{note}</p>}
+
+          {canBuy ? (
+            <form class="pd__buy" method="get" action={CART_URL}>
+              <input type="hidden" name="add-to-cart" value={product.id} />
+              {variable && <input type="hidden" name="variation_id" value="" />}
+              {varAttrs.map((a) => (
+                <label class="pd__field">
+                  <span>{a.name}</span>
+                  <select name={a.param} required data-attr>
+                    <option value="">Option auswählen</option>
+                    {a.options.map((o) => <option value={o}>{o}</option>)}
+                  </select>
+                </label>
+              ))}
+              <p class="pd__status" id="status" aria-live="polite">{product.stockText}</p>
+              <div class="pd__row">
+                {product.soldIndividually
+                  ? <input type="hidden" name="quantity" value="1" />
+                  : <label class="pd__qty"><span class="sr-only">Menge</span><input type="number" name="quantity" value="1" min="1" step="1" inputmode="numeric" /></label>}
+                <button class="btn" type="submit" id="buy">In den Warenkorb</button>
+              </div>
+              {variable && <button type="button" class="linklike pd__reset" id="reset" hidden>Auswahl zurücksetzen</button>}
+            </form>
+          ) : (
+            <p class="notice">Dieses Produkt ist derzeit nicht verfügbar. <a href={`mailto:kevin@javelinguitars.de?subject=${encodeURIComponent('Anfrage: ' + product.name)}`}>Frag gern nach</a>, ob es wieder kommt.</p>
+          )}
+
+          <dl class="pd__meta">
+            <dt>Artikelnummer</dt><dd>{product.sku || 'n. v.'}</dd>
+            <dt>Kategorie</dt><dd>{product.categories.map((c, i) => <>{i > 0 && ', '}<a href={categoryUrl(c)}>{categoryName(c)}</a></>)}</dd>
+            {product.brands.length > 0 && <><dt>Marke</dt><dd>{product.brands.join(', ')}</dd></>}
+          </dl>
+        </div>
+      </div>
+
+      {product.description && (
+        <section class="pd__section">
+          <h2>Beschreibung</h2>
+          <div class="pd__desc" set:html={descriptionHtml} />
+        </section>
+      )}
+
+      {(infoAttrs.length > 0 || varAttrs.length > 0 || product.weight || product.dimensions) && (
+        <section class="pd__section">
+          <h2>Zusätzliche Informationen</h2>
+          <table class="pd__table">
+            {product.weight && <tr><th>Gewicht</th><td>{product.weight}</td></tr>}
+            {product.dimensions && <tr><th>Größe</th><td>{product.dimensions}</td></tr>}
+            {[...varAttrs, ...infoAttrs].map((a) => <tr><th>{a.name}</th><td>{a.options.join(', ')}</td></tr>)}
+          </table>
+        </section>
+      )}
+
+      {related.length > 0 && (
+        <section class="pd__section">
+          <h2>Passt dazu</h2>
+          <div class="jg2-products">{related.map((p) => <ProductCard product={p} />)}</div>
+        </section>
+      )}
+    </div>
+  </div>
+
+  {variable && <script type="application/json" id="variations" set:html={JSON.stringify(product.variations.map((v) => ({ id: v.id, attrs: v.attrs, price: formatPrice(v.price), inStock: v.inStock && v.purchasable, image: v.image ? { src: v.image.src, srcset: v.image.srcset, avif: v.image.avif, large: v.image.large } : null })))} />}
+</Base>
+
+<script>
+  // ---- Gallery: native scroll-snap slider + thumbnails ----
+  const slides = document.getElementById('slides');
+  const thumbs = [...document.querySelectorAll<HTMLButtonElement>('.pd__thumbs button')];
+  const goTo = (i: number) => slides?.children[i]?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+  thumbs.forEach((b) => b.addEventListener('click', () => goTo(Number(b.dataset.slide))));
+  if (slides && thumbs.length) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) {
+        const i = [...slides.children].indexOf(e.target);
+        thumbs.forEach((t, j) => t.toggleAttribute('aria-current', j === i));
+      }
+    }, { root: slides, threshold: 0.6 });
+    [...slides.children].forEach((s) => io.observe(s));
+  }
+
+  // ---- Variations ----
+  type Variation = { id: number; attrs: Record<string, string | null>; price: string; inStock: boolean; image: { src: string; srcset: string; avif: string; large: string } | null };
+  const data = document.getElementById('variations');
+  const form = document.querySelector<HTMLFormElement>('.pd__buy');
+  if (data && form) {
+    const variations: Variation[] = JSON.parse(data.textContent!);
+    const selects = [...form.querySelectorAll<HTMLSelectElement>('select[data-attr]')];
+    const idInput = form.querySelector<HTMLInputElement>('input[name=variation_id]')!;
+    const price = document.getElementById('price')!;
+    const status = document.getElementById('status')!;
+    const buy = document.getElementById('buy') as HTMLButtonElement;
+    const reset = document.getElementById('reset')!;
+    const firstSlide = slides?.querySelector<HTMLAnchorElement>('.pd__slide');
+    const firstImg = firstSlide?.querySelector('img');
+    const firstSource = firstSlide?.querySelector('source');
+    const originalHref = firstSlide?.href;
+
+    const fits = (v: Variation, sel: Record<string, string>) =>
+      Object.entries(v.attrs).every(([k, val]) => val === null || !sel[k] || sel[k] === val);
+
+    function update() {
+      const sel = Object.fromEntries(selects.map((s) => [s.name, s.value]));
+      // Grey out options that cannot be combined with the current selection.
+      for (const s of selects) {
+        for (const o of s.options) {
+          if (!o.value) continue;
+          o.disabled = !variations.some((v) => fits(v, { ...sel, [s.name]: o.value }));
+        }
+      }
+      const complete = selects.every((s) => s.value);
+      const match = complete ? variations.find((v) => fits(v, sel)) : undefined;
+      reset.hidden = !selects.some((s) => s.value);
+
+      idInput.value = match ? String(match.id) : '';
+      price.textContent = match ? match.price : price.dataset.default!;
+      buy.disabled = !match || !match.inStock;
+      status.textContent = !complete ? 'Bitte wähle alle Optionen aus.' : !match ? 'Diese Kombination ist leider nicht verfügbar.' : match.inStock ? 'Auf Lager' : 'Nicht vorrätig';
+
+      if (firstImg && firstSlide) {
+        const img = match?.image;
+        firstImg.src = img ? img.src : firstImg.dataset.src!;
+        firstImg.srcset = img ? img.srcset : firstImg.dataset.srcset!;
+        // The AVIF <source> wins over the <img>, so it has to be swapped as well.
+        if (firstSource) firstSource.srcset = img ? img.avif : firstImg.dataset.avif!;
+        firstSlide.href = img ? img.large : originalHref!;
+        if (img) goTo(0);
+      }
+    }
+
+    selects.forEach((s) => s.addEventListener('change', update));
+    reset.addEventListener('click', () => { selects.forEach((s) => (s.value = '')); update(); });
+    form.addEventListener('submit', (e) => { if (!idInput.value) { e.preventDefault(); update(); } });
+    update();
+  }
+</script>
+
+<style>
+  .pd { padding: 32px 0 80px; }
+  .pd .breadcrumb a, .pd__info a { color: var(--teal); }
+  .pd__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+  .pd__gallery { position: sticky; top: 16px; min-width: 0; }
+  .pd__slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border: 1px solid var(--line); border-radius: var(--radius); background: #101413; }
+  .pd__slides::-webkit-scrollbar { display: none; }
+  .pd__slide { flex: 0 0 100%; scroll-snap-align: start; cursor: zoom-in; }
+  .pd__slide :global(img) { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+  .pd__placeholder { display: grid; width: 100%; aspect-ratio: 1; place-items: center; color: var(--muted); }
+  .pd__thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; }
+  .pd__thumbs button { flex: 0 0 72px; padding: 0; border: 2px solid transparent; border-radius: 4px; background: none; cursor: pointer; opacity: 0.6; }
+  .pd__thumbs button[aria-current] { border-color: var(--orange); opacity: 1; }
+  .pd__thumbs :global(img) { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
+  .pd__info h1 { margin: 0 0 14px; font-size: clamp(1.8rem, 3.4vw, 2.8rem); line-height: 1.05; letter-spacing: -0.03em; }
+  .pd__price { margin: 0; font-size: 1.7rem; font-weight: 900; color: var(--ink); }
+  .pd__tax { margin: 4px 0 20px; color: var(--muted); font-size: 0.85rem; }
+  .pd__short { color: #d5d8d4; line-height: 1.6; }
+  .pd__note { margin: 16px 0 0; padding: 12px 16px; border-left: 3px solid var(--teal); background: rgba(255, 255, 255, 0.04); border-radius: 0 var(--radius) var(--radius) 0; color: #d5d8d4; font-size: 0.92rem; line-height: 1.5; }
+  .pd__buy { display: grid; gap: 14px; margin: 24px 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+  .pd__field { display: grid; gap: 6px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .pd__field select, .pd__qty input { min-height: 46px; font-weight: 400; padding: 0 12px; border: 1px solid rgba(242, 239, 232, 0.2); border-radius: 4px; background: #101413; color: var(--ink); font-size: 1rem; letter-spacing: normal; text-transform: none; }
+  .pd__status { margin: 0; min-height: 1.4em; color: var(--teal); font-size: 0.9rem; }
+  .pd__row { display: flex; gap: 10px; }
+  .pd__qty input { width: 80px; }
+  .pd__row .btn { flex: 1; }
+  .pd__reset { justify-self: start; color: var(--muted); font-size: 0.85rem; }
+  .pd__meta { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; color: var(--muted); font-size: 0.9rem; }
+  .pd__meta dt { font-weight: 700; }
+  .pd__meta dd { margin: 0; }
+  .pd__section { max-width: 900px; margin-top: 64px; }
+  .pd__section:last-child { max-width: none; }
+  .pd__section h2 { margin-bottom: 20px; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.03em; }
+  .pd__desc { color: #d5d8d4; line-height: 1.7; }
+  .pd__desc :global(a) { color: var(--teal); }
+  .pd__desc :global(img) { border-radius: var(--radius); }
+  .pd__table { width: 100%; border-collapse: collapse; }
+  .pd__table th, .pd__table td { padding: 12px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .pd__table th { width: 220px; color: var(--muted); font-weight: 700; }
+  @media (max-width: 900px) {
+    .pd__grid { grid-template-columns: 1fr; gap: 28px; }
+    .pd__gallery { position: static; }
+  }
+</style>

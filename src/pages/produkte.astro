@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import '../styles/shop.css';
+import { products, sortForDisplay, productUrl } from '../lib/shop';
+import { breadcrumbLd, itemListLd } from '../lib/seo';
+const site = Astro.site!;
+
+const list = sortForDisplay(products);
+---
+<Base
+  title="Alle Produkte – Frässchablonen, Werkzeuge, Bausätze | Javelin Guitars"
+  description="Das komplette Sortiment von Javelin Guitars: modulare Frässchablonen, Gitarrenbau-Werkzeuge, Bausätze, Zubehör und Instrumente aus Siegen."
+  jsonLd={[breadcrumbLd(site, [['Shop', '/shop/'], ['Alle Produkte', '/produkte/']]), itemListLd(site, 'Alle Produkte', list.map((p) => ({ name: p.name, path: productUrl(p) })))]}
+>
+  <div class="jg2-root">
+    <header class="page-head"><div class="jg2-wrap">
+      <ol class="breadcrumb"><li><a href="/shop/">Shop</a></li><li aria-current="page">Alle Produkte</li></ol>
+      <h1>Alle Produkte</h1>
+      <p>Das komplette Sortiment, inklusive ausverkaufter Einzelstücke.</p>
+    </div></header>
+    <section class="section"><div class="jg2-wrap">
+      <div class="jg2-resultline">
+        <span>{list.length} Produkte</span>
+        <label>Sortieren:
+          <select id="sort" class="sort">
+            <option value="default">Standard</option>
+            <option value="price-asc">Preis aufsteigend</option>
+            <option value="price-desc">Preis absteigend</option>
+            <option value="name">Name A–Z</option>
+          </select>
+        </label>
+      </div>
+      <div class="jg2-products" id="grid">{list.map((p, i) => <ProductCard product={p} eager={i < 4} />)}</div>
+    </div></section>
+  </div>
+</Base>
+
+<script>
+  const grid = document.getElementById('grid')!;
+  const original = [...grid.children] as HTMLElement[];
+  document.getElementById('sort')!.addEventListener('change', (e) => {
+    const mode = (e.target as HTMLSelectElement).value;
+    const items = [...original];
+    if (mode === 'price-asc') items.sort((a, b) => +a.dataset.price! - +b.dataset.price!);
+    if (mode === 'price-desc') items.sort((a, b) => +b.dataset.price! - +a.dataset.price!);
+    if (mode === 'name') items.sort((a, b) => a.dataset.name!.localeCompare(b.dataset.name!, 'de'));
+    grid.append(...items);
+  });
+</script>
+
+<style>
+  .sort { margin-left: 8px; min-height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 4px; background: #101413; color: var(--ink); }
+</style>

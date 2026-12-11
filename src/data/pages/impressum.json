@@ -1,0 +1,9 @@
+{
+ "slug": "impressum",
+ "title": "Impressum - Javelin Guitars",
+ "description": "",
+ "layout": "prose",
+ "css": "",
+ "html": "<h1>Impressum</h1>\n<h2>Angaben gemäß § 5 DDG</h2>\n<p>Javelin Guitars<br>Inhaber: Kevin Schmitz<br>Im Drottental 37<br>57080 Siegen<br>Deutschland</p>\n<h2>Kontakt</h2>\n<p>Telefon: <a href=\"tel:+491629379100\">+49 162 9379100</a><br>E-Mail: <a href=\"mailto:kevin@javelinguitars.de\">kevin@javelinguitars.de</a></p>\n<h2>Umsatzsteuer</h2>\n<p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: DE321738316</p>\n<h2>Verantwortlich für den Inhalt</h2>\n<p>Kevin Schmitz, Anschrift wie oben</p>",
+ "empty": false
+}

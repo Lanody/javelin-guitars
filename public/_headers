@@ -1,0 +1,17 @@
+# Cache- und Sicherheits-Header (Format für Netlify / Cloudflare Pages).
+# Bei anderem Hoster sinngemäß in .htaccess / nginx übernehmen.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: SAMEORIGIN
+
+# Dateinamen enthalten einen Hash und ändern sich bei jeder Änderung → ein Jahr cachen
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/media/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate

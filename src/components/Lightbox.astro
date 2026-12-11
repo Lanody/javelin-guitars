@@ -1,0 +1,48 @@
+---
+// Native <dialog> lightbox for every link inside a [data-gallery] container.
+// Replaces PhotoSwipe + jQuery; about 1 KB of script.
+---
+<dialog class="lightbox" aria-label="Bildansicht">
+  <figure>
+    <img alt="" />
+    <figcaption></figcaption>
+  </figure>
+  <button class="lightbox__btn lightbox__close" type="button" aria-label="Schließen (Esc)">×</button>
+  <button class="lightbox__btn lightbox__prev" type="button" aria-label="Zurück">‹</button>
+  <button class="lightbox__btn lightbox__next" type="button" aria-label="Weiter">›</button>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox')!;
+  const img = dialog.querySelector('img')!;
+  const caption = dialog.querySelector('figcaption')!;
+  let items: HTMLAnchorElement[] = [];
+  let index = 0;
+
+  function show(i: number) {
+    index = (i + items.length) % items.length;
+    const a = items[index];
+    img.src = a.href;
+    img.alt = a.querySelector('img')?.alt ?? '';
+    caption.textContent = a.dataset.caption ?? '';
+    dialog.classList.toggle('is-single', items.length < 2);
+  }
+
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('[data-gallery] a[href]');
+    if (!a || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    items = [...a.closest('[data-gallery]')!.querySelectorAll<HTMLAnchorElement>('a[href]')].filter((x) => !x.hidden);
+    show(items.indexOf(a));
+    dialog.showModal();
+  });
+
+  dialog.querySelector('.lightbox__close')!.addEventListener('click', () => dialog.close());
+  dialog.querySelector('.lightbox__prev')!.addEventListener('click', () => show(index - 1));
+  dialog.querySelector('.lightbox__next')!.addEventListener('click', () => show(index + 1));
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
+  });
+</script>

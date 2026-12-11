@@ -1,0 +1,98 @@
+---
+// Click-to-play YouTube player. Until the visitor presses play, only our own
+// thumbnail is shown: no request to YouTube, no cookies, no layout shift.
+// Then the privacy-enhanced player (youtube-nocookie.com) replaces it.
+//
+// Any link elsewhere on the page can play into this player:
+//   <a href={watchUrl(id)} data-yt={id} data-yt-player="playerId" data-yt-start="605"
+//      data-yt-title="…" data-yt-meta="…">
+// Elements with data-yt-for="playerId" data-yt-field="title|meta" follow the current video.
+// Without JavaScript every such link simply opens the video on YouTube.
+import Img from './Img.astro';
+import { watchUrl, type Thumb } from '../lib/youtube';
+
+interface Props {
+  id: string;
+  video: { id: string; title: string; thumb: Thumb | null };
+  meta?: string;
+  sizes: string;
+  loading?: 'lazy' | 'eager';
+  badge?: string;
+  hint?: boolean;
+  /** smaller frame for lists */
+  compact?: boolean;
+  class?: string;
+}
+const { id, video, meta = '', sizes, loading = 'lazy', badge, hint = true, compact = false, class: className } = Astro.props;
+---
+<div class:list={['yt', { 'yt--compact': compact }, className]}>
+  <div class="yt__media" id={id}>
+    <a class="yt__facade" href={watchUrl(video.id)} data-yt={video.id} data-yt-player={id} data-yt-title={video.title} data-yt-meta={meta} aria-label={`Abspielen: ${video.title}`}>
+      {video.thumb && <Img image={video.thumb} alt="" sizes={sizes} loading={loading} />}
+      <span class="yt__btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" /></svg></span>
+      {badge && <span class="yt__badge"><i aria-hidden="true"></i>{badge}</span>}
+    </a>
+  </div>
+  {hint && <p class="yt__hint">Mit Klick auf Play lädt das Video von YouTube. Dabei werden Daten an Google übertragen (<a href="/datenschutzerklaerung/">Datenschutz</a>).</p>}
+</div>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function play(player: HTMLElement, link: HTMLElement) {
+    const id = link.dataset.yt!;
+    const start = Number(link.dataset.ytStart) || 0;
+    const frame = document.createElement('iframe');
+    frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${start ? `&start=${start}` : ''}`;
+    frame.title = link.dataset.ytTitle || 'YouTube-Video';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    const inside = player.contains(link);
+    player.replaceChildren(frame);
+    player.dataset.playing = id;
+
+    const pid = player.id;
+    document.querySelectorAll<HTMLElement>(`[data-yt-for="${pid}"]`).forEach((el) => {
+      const value = el.dataset.ytField === 'meta' ? link.dataset.ytMeta : link.dataset.ytTitle;
+      if (value !== undefined) el.textContent = value;
+    });
+    document.querySelectorAll<HTMLElement>(`[data-yt-player="${pid}"]`).forEach((el) => {
+      if (el.dataset.yt === id && !el.dataset.ytStart) el.setAttribute('aria-current', 'true');
+      else el.removeAttribute('aria-current');
+    });
+    if (!inside) {
+      const r = player.getBoundingClientRect();
+      if (r.top < 80 || r.bottom > innerHeight) player.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = (e.target as Element).closest<HTMLElement>('[data-yt][data-yt-player]');
+    const player = link && document.getElementById(link.dataset.ytPlayer!);
+    if (!link || !player) return;
+    e.preventDefault();
+    play(player, link);
+  });
+</script>
+
+<style>
+  .yt__media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 22px; background: #000; box-shadow: 0 40px 90px -45px rgba(41, 170, 161, 0.55), 0 30px 60px -30px rgba(0, 0, 0, 0.9); }
+  .yt__media :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .yt__facade { position: absolute; inset: 0; display: grid; place-items: center; color: #1a1209; }
+  .yt__facade :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease), filter 0.4s; }
+  .yt__facade::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at center, transparent 30%, rgba(11, 14, 14, 0.45)); pointer-events: none; }
+  .yt__facade:hover :global(img) { transform: scale(1.03); filter: brightness(1.06); }
+  .yt__btn { position: relative; z-index: 1; display: grid; width: clamp(64px, 9vw, 92px); aspect-ratio: 1; place-items: center; padding-left: 5px; border-radius: 50%; background: var(--grad); box-shadow: 0 0 0 10px rgba(242, 154, 46, 0.22), 0 20px 50px -10px rgba(0, 0, 0, 0.8); transition: transform 0.3s var(--ease), box-shadow 0.3s; }
+  .yt__btn svg { width: 42%; height: auto; }
+  .yt__facade:hover .yt__btn, .yt__facade:focus-visible .yt__btn { transform: scale(1.08); box-shadow: 0 0 0 16px rgba(242, 154, 46, 0.18), 0 20px 50px -10px rgba(0, 0, 0, 0.8); }
+  .yt__badge { position: absolute; z-index: 1; top: 16px; left: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(11, 14, 14, 0.75); backdrop-filter: blur(10px); color: var(--ink); font-size: 0.78rem; font-weight: 750; letter-spacing: 0.02em; }
+  .yt__badge i { width: 8px; height: 8px; border-radius: 50%; background: #ff3d3d; box-shadow: 0 0 0 0 rgba(255, 61, 61, 0.6); animation: onair 1.8s ease-out infinite; }
+  @keyframes onair { to { box-shadow: 0 0 0 8px rgba(255, 61, 61, 0); } }
+  .yt--compact .yt__media { border-color: var(--line); border-radius: 14px; box-shadow: none; }
+  .yt--compact .yt__btn { width: 58px; box-shadow: 0 0 0 7px rgba(242, 154, 46, 0.2), 0 12px 30px -8px rgba(0, 0, 0, 0.8); }
+  .yt__hint { margin: 10px 2px 0; color: var(--muted); font-size: 0.76rem; line-height: 1.45; }
+  .yt__hint a { color: inherit; }
+  @media (prefers-reduced-motion: reduce) { .yt__badge i { animation: none; } }
+</style>

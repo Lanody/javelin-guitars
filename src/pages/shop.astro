@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import '../styles/shop.css';
+import { shopQuickAccess } from '../data/merch';
+import { bySlug, isAvailable, productsIn, categoryUrl, productUrl } from '../lib/shop';
+import { breadcrumbLd, itemListLd } from '../lib/seo';
+const site = Astro.site!;
+
+const quick = shopQuickAccess
+  .map((pick) => ({ pick, product: bySlug(pick.slug) }))
+  .filter((x): x is { pick: typeof x.pick; product: NonNullable<typeof x.product> } => !!x.product && isAvailable(x.product));
+
+const count = (slug: string) => {
+  const n = productsIn(slug).filter(isAvailable).length;
+  return `${n} ${n === 1 ? 'Produkt' : 'Produkte'}`;
+};
+const filters = [
+  ['all', 'Alle'],
+  ['instrumente', 'Instrumente'],
+  ['bausaetze', 'Bausätze & Bodies'],
+  ['schablonen', 'Schablonen'],
+  ['werkzeuge', 'Werkzeuge'],
+  ['zubehoer', 'Zubehör & Picks'],
+];
+---
+<Base
+  title="Shop: Frässchablonen, Bausätze & Werkzeuge | Javelin Guitars"
+  description="Der Javelin Shop: modulare Frässchablonen, Gitarren-Bausätze, Werkzeuge für Bundierung und Setup, Zubehör und Instrumente – direkt aus der Werkstatt in Siegen."
+  jsonLd={[breadcrumbLd(site, [['Shop', '/shop/']]), itemListLd(site, 'Produkte im Schnellzugriff', quick.map(({ product }) => ({ name: product.name, path: productUrl(product) })))]}
+>
+  <div class="jg2-root">
+    <section class="jg2-hero"><div class="jg2-wrap jg2-hero__grid">
+      <div>
+        <div class="jg2-kicker">Der Javelin Shop</div>
+        <h1>Was willst du heute bauen?</h1>
+        <p>Instrument, Bausatz, Schablone oder Werkzeug: Wähle zuerst dein Projekt – und finde danach ohne Umwege das passende Produkt.</p>
+        <form class="jg2-searchbox" id="searchForm" role="search">
+          <label class="sr-only" for="shopSearch">Produkte durchsuchen</label>
+          <input id="shopSearch" name="q" type="search" placeholder="Produkte und Kategorien durchsuchen …" autocomplete="off" />
+          <button type="submit">Suchen</button>
+        </form>
+      </div>
+      <aside class="jg2-hero__aside"><strong>Schnell zum Ziel</strong><div class="jg2-shortcuts">
+        <a href={categoryUrl('instrumente')}>Instrumente</a><a href={categoryUrl('bausaetze')}>Bausätze</a><a href={categoryUrl('schablonen')}>Schablonen</a><a href={categoryUrl('werkzeuge')}>Werkzeuge</a>
+      </div></aside>
+    </div></section>
+
+    <div class="jg2-trust"><div class="jg2-wrap jg2-trust__in"><span>Persönlich geprüfte Konfigurationen</span><span>Fertigung in Siegen</span><span>Lefty-friendly</span><span>Transparente Herkunft</span></div></div>
+
+    <section class="jg2-section" id="kategorien"><div class="jg2-wrap">
+      <div class="jg2-section__head"><div><div class="jg2-kicker">Shop nach Projekt</div><h2>Dein Weg durch die Werkstatt.</h2></div><p>Wähle den Bereich, der zu deinem Projekt passt. Von fertigen Instrumenten über Bausätze und Schablonen bis zu Werkzeugen und Zubehör findest du hier den direkten Weg.</p></div>
+      <div class="jg2-category-grid">
+        <article class="jg2-category jg2-category--wide"><span class="jg2-category__eyebrow">Instrumente &amp; Builds</span><h3>Fertige Instrumente und besondere Projekte</h3><p>Verfügbare Gitarren und Bässe, ausgewählte Gebrauchtinstrumente sowie zeitlich begrenzte Builds.</p><span class="jg2-category__count">Instrumente · Gebraucht · Limited Runs</span><a class="jg2-category__link" href={categoryUrl('instrumente')}>Entdecken →</a></article>
+        <article class="jg2-category jg2-category--wide"><span class="jg2-category__eyebrow">Bauteile &amp; Eigenbau</span><h3>Bausätze, Bodies und dein eigener Anteil</h3><p>Beginne mit einem vollständigen Bausatz oder genau dort, wo deine eigene Werkstatt übernehmen soll.</p><span class="jg2-category__count">Bausätze · Bodies · In Stock</span><a class="jg2-category__link" href={categoryUrl('bausaetze')}>Losbauen →</a></article>
+        <article class="jg2-category jg2-category--small"><span class="jg2-category__eyebrow">Präzise führen</span><h3>Schablonen</h3><p>Modulare Systeme, Komplettsets und Einsätze.</p><span class="jg2-category__count">{count('schablonen')}</span><a class="jg2-category__link" href={categoryUrl('schablonen')}>Ansehen →</a></article>
+        <article class="jg2-category jg2-category--small"><span class="jg2-category__eyebrow">Besser arbeiten</span><h3>Werkzeuge</h3><p>Spezialwerkzeuge für Bau, Bundierung und Setup.</p><span class="jg2-category__count">{count('werkzeuge')}</span><a class="jg2-category__link" href={categoryUrl('werkzeuge')}>Ansehen →</a></article>
+        <article class="jg2-category jg2-category--small"><span class="jg2-category__eyebrow">Kleine Helfer</span><h3>Zubehör &amp; Picks</h3><p>Verbrauchsmaterial, Inlays und handgefertigte Plektren.</p><span class="jg2-category__count">Zubehör · Picks</span><a class="jg2-category__link" href={categoryUrl('zubehoer')}>Ansehen →</a></article>
+        <article class="jg2-category jg2-category--small"><span class="jg2-category__eyebrow">Javelin abseits der Werkbank</span><h3>Swag / Drip</h3><p>Besondere Aktionen und Dinge mit Javelin-DNA.</p><span class="jg2-category__count">{count('swag-drip')}</span><a class="jg2-category__link" href={categoryUrl('swag-drip')}>Ansehen →</a></article>
+      </div>
+    </div></section>
+
+    <section class="jg2-section jg2-shop-area" id="produkte"><div class="jg2-wrap">
+      <div class="jg2-section__head"><div><div class="jg2-kicker">Direkt einkaufen</div><h2>Produkte im Schnellzugriff.</h2></div><p>Filtere die Auswahl nach Produktgruppe oder suche direkt nach einem Produkt. Ausverkaufte und geschlossene Angebote stehen hier bewusst nicht im Vordergrund.</p></div>
+      <div class="jg2-filterbar" role="group" aria-label="Produkte filtern">
+        {filters.map(([value, label], i) => <button type="button" class:list={['jg2-filter', { 'jg2-is-active': i === 0 }]} data-filter={value} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>)}
+      </div>
+      <div class="jg2-resultline"><span id="resultCount" aria-live="polite">{quick.length} Produkte angezeigt</span><a href="/produkte/">Alle Shopprodukte →</a></div>
+      <div class="jg2-products" id="productGrid">
+        {quick.map(({ pick, product }, i) => <ProductCard product={product} label={pick.label} type={pick.type} badge={pick.badge} filter={pick.filter} keywords={pick.keywords} eager={i < 4} />)}
+      </div>
+      <div class="jg2-empty" id="emptyState">Dazu finde ich in dieser Auswahl noch kein Produkt. Versuch einen anderen Begriff, setze den Filter zurück oder <a href="/produkte/">sieh dir alle Produkte an</a>.</div>
+    </div></section>
+
+    <section class="jg2-section"><div class="jg2-wrap jg2-cta">
+      <div><div class="jg2-kicker">Noch nicht im Regal?</div><h2>Manches beginnt mit einer Konfiguration.</h2><p>Individuelle Gitarren, Bässe, Korpusse und Hälse funktionieren nicht wie ein beliebiger Lagerartikel. Modelle ansehen, Richtung wählen – und jede Kombination wird vor Fertigungsbeginn persönlich geprüft.</p><a class="jg2-btn" href="/modelle/">Modelle &amp; Konfiguration</a></div>
+      <div class="jg2-cta__box">
+        <a href="/gitarren/"><strong>Gitarren</strong><small>Modelle, Linien und Möglichkeiten</small></a>
+        <a href="/baesse/"><strong>Bässe</strong><small>4, 5 oder 6 Saiten</small></a>
+        <a href={categoryUrl('bodies')}><strong>Bodies</strong><small>Korpusse und verfügbare Rohlinge</small></a>
+        <a href="mailto:kevin@javelinguitars.de?subject=Beratung%20zum%20Javelin-Shop"><strong>Beratung</strong><small>Direkte Hilfe bei der Auswahl</small></a>
+      </div>
+    </div></section>
+  </div>
+</Base>
+
+<script>
+  const grid = document.getElementById('productGrid')!;
+  const cards = [...grid.querySelectorAll<HTMLElement>('.pcard')];
+  const input = document.getElementById('shopSearch') as HTMLInputElement;
+  const count = document.getElementById('resultCount')!;
+  const empty = document.getElementById('emptyState')!;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.jg2-filter')];
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  let filter = 'all';
+
+  function apply() {
+    const terms = norm(input.value).split(/\s+/).filter(Boolean);
+    let visible = 0;
+    for (const card of cards) {
+      const inGroup = filter === 'all' || card.dataset.cat!.split(' ').includes(filter);
+      const text = norm(card.dataset.text!);
+      const match = inGroup && terms.every((t) => text.includes(t));
+      card.hidden = !match;
+      if (match) visible++;
+    }
+    count.textContent = `${visible} ${visible === 1 ? 'Produkt' : 'Produkte'} angezeigt`;
+    empty.classList.toggle('jg2-is-visible', visible === 0);
+  }
+
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    filter = b.dataset.filter!;
+    buttons.forEach((x) => { x.classList.toggle('jg2-is-active', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+    apply();
+  }));
+  // Live filtering while typing; Enter jumps to the filtered product list.
+  input.addEventListener('input', apply);
+  document.getElementById('searchForm')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    apply();
+    document.getElementById('produkte')!.scrollIntoView({ behavior: 'smooth' });
+  });
+</script>

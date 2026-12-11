@@ -1,0 +1,219 @@
+---
+// The podcast "Irgendwas mit Gitarren!" and the latest videos of the YouTube channel.
+// Data: src/data/youtube.json (npm run sync).
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Icon from '../components/Icon.astro';
+import YouTubePlayer from '../components/YouTubePlayer.astro';
+import { BUSINESS, breadcrumbLd } from '../lib/seo';
+import {
+  channel, podcast, episodes, videos, latest, since, roundDown,
+  episodeAnchor, episodeMeta, watchUrl, shortUrl, formatDate, videoLd, PODCAST_PATH, type Episode,
+} from '../lib/youtube';
+
+const site = Astro.site!;
+const rest = episodes.slice(1);
+const pageUrl = new URL(PODCAST_PATH, site).href;
+
+const seriesLd = {
+  '@context': 'https://schema.org',
+  '@type': 'PodcastSeries',
+  name: podcast.title,
+  url: pageUrl,
+  description: 'Der Podcast von Javelin Guitars: Kevin und Kai über Gitarrenbau, die Gitarrenbranche, Messen und den Werkstattalltag.',
+  inLanguage: 'de-DE',
+  image: latest?.thumb ? new URL(latest.thumb.large, site).href : undefined,
+  author: { '@id': new URL('/#organization', site).href },
+  sameAs: [podcast.url, channel.url],
+};
+const videosLd = episodes.map((e) => videoLd(site, e)).filter(Boolean).map((v) => ({ '@context': 'https://schema.org', ...v }));
+
+const playerId = (e: Episode) => `p-${e.id}`;
+---
+<Base
+  title={`${podcast.title} – der Gitarren-Podcast von Javelin Guitars`}
+  description={`Der Javelin-Podcast auf YouTube: Kevin und Kai über Gitarrenbau, Branchen-News von Fender bis Thomann, Messen und Werkstattalltag. ${podcast.episodeCount} Folgen.`}
+  image={latest?.thumb?.large}
+  imageAlt={latest ? `${podcast.title}: ${latest.title}` : undefined}
+  jsonLd={[breadcrumbLd(site, [['Podcast', PODCAST_PATH]]), seriesLd, ...videosLd]}
+>
+  <section class="ph">
+    <div class="ph__bg" aria-hidden="true"></div>
+    <div class="wrap ph__grid">
+      <div class="ph__copy">
+        <div class="kicker">Der Javelin-Podcast auf YouTube</div>
+        <h1>Irgendwas mit <span class="grad">Gitarren!</span></h1>
+        <p class="ph__lead">„2 n00bs sprechen in 1 Podcast über Gitarren – und was den beiden sonst noch so in den Sinn kommt.“</p>
+        <p>Kevin von Javelin Guitars und Kai reden über das, was die Gitarrenwelt gerade bewegt: Neuheiten und Firmen-Drama von Fender bis Thomann, Messen wie die Guitar Summit, Gitarrenbau und den Alltag in der Werkstatt in Siegen. Ehrlich, ungefiltert und mit Meinung.</p>
+        <dl class="ph__stats">
+          <div><dt>Folgen</dt><dd>{podcast.episodeCount}</dd></div>
+          {channel.videoCount && <div><dt>Videos auf dem Kanal</dt><dd>{roundDown(channel.videoCount)}</dd></div>}
+          {since && <div><dt>On air seit</dt><dd>{since}</dd></div>}
+        </dl>
+        <div class="ph__ctas">
+          <a class="btn" href={channel.subscribeUrl} rel="noopener"><Icon name="youtube" size={20} /> Kanal abonnieren</a>
+          <a class="btn btn--ghost" href={podcast.url} rel="noopener">Playlist auf YouTube</a>
+        </div>
+      </div>
+      {latest && (
+        <article class="ph__latest" id={episodeAnchor(latest)}>
+          <YouTubePlayer id={playerId(latest)} video={latest} meta={episodeMeta(latest)} sizes="(max-width: 900px) 92vw, 620px" loading="eager" badge="Neue Folge" />
+          <h2>{latest.title}</h2>
+          <p class="meta">{episodeMeta(latest)}</p>
+          {latest.summary && <p class="summary">{latest.summary}</p>}
+          {latest.chapters.length > 0 && (
+            <details class="chapters" open>
+              <summary>Themen der Folge ({latest.chapters.length})</summary>
+              <ol>{latest.chapters.map((c) => <li><a href={watchUrl(latest.id, c.t)} data-yt={latest.id} data-yt-player={playerId(latest)} data-yt-start={c.t} data-yt-title={latest.title}><time>{c.label}</time>{c.title}</a></li>)}</ol>
+            </details>
+          )}
+        </article>
+      )}
+    </div>
+  </section>
+
+  <section class="section-p" aria-labelledby="alle-folgen">
+    <div class="wrap">
+      <header class="sec-head">
+        <div><div class="kicker">Zum Nachhören und Anschauen</div><h2 id="alle-folgen">Alle Folgen</h2></div>
+        <p>Die Videos starten direkt hier auf der Seite. Bei Folgen mit Kapitelmarken springst du per Klick zum Thema.</p>
+      </header>
+      <div class="episodes">
+        {rest.map((e) => (
+          <article class="ep" id={episodeAnchor(e)}>
+            <YouTubePlayer id={playerId(e)} video={e} meta={episodeMeta(e)} sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 400px" compact hint={false} />
+            <div class="ep__body">
+              <p class="meta">{episodeMeta(e)}</p>
+              <h3>{e.title}</h3>
+              {e.summary && <p class="summary">{e.summary}</p>}
+              {e.chapters.length > 0 && (
+                <details class="chapters">
+                  <summary>Themen der Folge ({e.chapters.length})</summary>
+                  <ol>{e.chapters.map((c) => <li><a href={watchUrl(e.id, c.t)} data-yt={e.id} data-yt-player={playerId(e)} data-yt-start={c.t} data-yt-title={e.title}><time>{c.label}</time>{c.title}</a></li>)}</ol>
+                </details>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="privacy">Die Videos werden erst geladen, wenn du auf Play klickst. Dabei überträgt dein Browser Daten an YouTube (Google). Mehr dazu in der <a href="/datenschutzerklaerung/">Datenschutzerklärung</a>.</p>
+    </div>
+  </section>
+
+  {videos.length > 0 && (
+    <section class="section-p section-p--alt" aria-labelledby="kanal">
+      <div class="wrap">
+        <header class="sec-head">
+          <div><div class="kicker">Mehr als der Podcast</div><h2 id="kanal">Neu auf dem Kanal</h2></div>
+          <a class="link-arrow" href={channel.url} rel="noopener">Zum YouTube-Kanal <span aria-hidden="true">→</span></a>
+        </header>
+        <ul class="clips">
+          {videos.map((v) => (
+            <li class:list={{ 'clip--short': v.short }}>
+              <a class="clip" href={v.short ? shortUrl(v.id) : watchUrl(v.id)} rel="noopener">
+                {v.thumb && <Img image={v.thumb} alt="" sizes={v.short ? '200px' : '(max-width: 640px) 80vw, 400px'} />}
+                <span class="clip__type">{v.short ? 'Short' : 'Video'}</span>
+                <span class="clip__body"><strong>{v.title}</strong><small>{formatDate(v.published)}</small></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section-p">
+    <div class="wrap">
+      <div class="cta">
+        <div>
+          <div class="kicker">Vom Podcast in die Werkstatt</div>
+          <h2>Worüber wir reden, bauen wir auch.</h2>
+          <p>Hinter dem Podcast steht die Werkstatt von {BUSINESS.name} in Siegen: modulare Frässchablonen, Werkzeuge und Bausätze für dein eigenes Projekt – oder deine Gitarre und dein Bass nach Maß.</p>
+        </div>
+        <div class="cta__actions">
+          <a class="btn" href="/shop/">Zum Shop <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost" href="/gitarren/">Gitarre nach Maß</a>
+          <a class="btn btn--ghost" href={`mailto:${BUSINESS.email}?subject=${encodeURIComponent('Podcast: Frage / Themenvorschlag')}`}>Themenvorschlag schicken</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .meta { margin: 0; color: var(--orange); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em; }
+  .summary { margin: 10px 0 0; color: var(--muted); font-size: 0.93rem; line-height: 1.6; }
+
+  /* Hero */
+  .ph { position: relative; isolation: isolate; overflow: hidden; padding: clamp(40px, 6vw, 88px) 0 clamp(56px, 7vw, 96px); }
+  .ph__bg { position: absolute; inset: 0; z-index: -1; background: radial-gradient(640px 440px at 80% 30%, rgba(41, 170, 161, 0.24), transparent 70%), radial-gradient(520px 380px at 10% 90%, rgba(242, 154, 46, 0.13), transparent 70%), linear-gradient(rgba(243, 240, 233, 0.04) 1px, transparent 1px) 0 0 / 64px 64px, linear-gradient(90deg, rgba(243, 240, 233, 0.04) 1px, transparent 1px) 0 0 / 64px 64px; mask-image: linear-gradient(180deg, #000 70%, transparent); }
+  .ph__grid { display: grid; grid-template-columns: 1.08fr 1fr; align-items: start; gap: clamp(32px, 5vw, 72px); }
+  .ph h1 { margin: 0 0 22px; font-size: clamp(2.9rem, 6vw, 5.2rem); font-weight: 850; line-height: 0.92; letter-spacing: -0.055em; }
+  .ph h1 .grad { display: block; padding-bottom: 0.08em; }
+  .ph__lead { margin: 0 0 16px; color: var(--ink); font-size: clamp(1.1rem, 1.6vw, 1.3rem); font-weight: 600; line-height: 1.45; }
+  .ph__copy > p:not(.ph__lead) { max-width: 560px; color: var(--muted); font-size: 1.04rem; }
+  .ph__stats { display: flex; gap: clamp(20px, 4vw, 44px); margin: 30px 0; padding: 22px 0; border-block: 1px solid var(--line); }
+  .ph__stats div { display: flex; flex-direction: column-reverse; }
+  .ph__stats dd { margin: 0; font-size: clamp(1.7rem, 3vw, 2.4rem); font-weight: 850; line-height: 1; letter-spacing: -0.04em; }
+  .ph__stats dt { margin-top: 6px; color: var(--muted); font-size: 0.8rem; }
+  .ph__ctas, .cta__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .ph__latest h2 { margin: 18px 0 6px; font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; }
+
+  /* Chapters */
+  .chapters { margin-top: 14px; border-top: 1px solid var(--line); }
+  .chapters summary { padding: 12px 0 4px; color: var(--ink); font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+  .chapters ol { display: grid; gap: 2px; margin: 6px 0 0; padding: 0; list-style: none; }
+  .chapters a { display: grid; grid-template-columns: 4.4em 1fr; gap: 8px; padding: 5px 8px; border-radius: 8px; color: #d7dbd7; font-size: 0.88rem; line-height: 1.4; text-decoration: none; }
+  .chapters a:hover { background: rgba(242, 154, 46, 0.1); color: var(--ink); }
+  .chapters time { color: var(--teal-2); font-variant-numeric: tabular-nums; }
+
+  /* Sections */
+  .section-p { padding: clamp(64px, 8vw, 112px) 0; }
+  .section-p--alt { background: linear-gradient(180deg, var(--bg2), var(--bg)); border-block: 1px solid var(--line); }
+  .sec-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 40px; margin-bottom: clamp(26px, 4vw, 44px); }
+  .sec-head h2, .cta h2 { margin: 0; font-size: clamp(2rem, 4.4vw, 3.6rem); font-weight: 850; line-height: 1; letter-spacing: -0.045em; }
+  .sec-head p { max-width: 420px; margin: 0; color: var(--muted); }
+  .link-arrow { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 700; text-decoration: none; }
+  .link-arrow span { color: var(--orange); transition: transform 0.25s var(--ease); }
+  .link-arrow:hover span { transform: translateX(4px); }
+
+  /* Episode grid */
+  .episodes { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2vw, 24px); }
+  .ep { display: flex; flex-direction: column; padding: 10px 10px 18px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); transition: border-color 0.2s; }
+  .ep:hover, .ep:target { border-color: var(--line-strong); }
+  .ep:target { box-shadow: 0 0 0 2px var(--orange); }
+  .ep__body { padding: 14px 8px 0; }
+  .ep h3 { margin: 6px 0 0; font-size: 1.12rem; line-height: 1.3; letter-spacing: -0.01em; }
+  .ep .summary { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
+  .privacy { max-width: 720px; margin: 28px 0 0; color: var(--muted); font-size: 0.82rem; }
+  .privacy a { color: inherit; }
+
+  /* Channel clips */
+  .clips { display: flex; gap: 14px; margin: 0; padding: 0 0 12px; overflow-x: auto; list-style: none; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+  .clips li { flex: 0 0 auto; width: min(380px, 80vw); scroll-snap-align: start; }
+  .clips li.clip--short { width: 200px; }
+  .clip { position: relative; display: flex; height: 100%; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); color: var(--ink); text-decoration: none; }
+  .clip:hover { border-color: var(--orange); color: var(--ink); }
+  .clip :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; transition: transform 0.6s var(--ease); }
+  .clip--short .clip :global(img) { aspect-ratio: 9 / 16; }
+  .clip:hover :global(img) { transform: scale(1.04); }
+  .clip__type { position: absolute; top: 10px; left: 10px; padding: 3px 9px; border-radius: 999px; background: rgba(11, 14, 14, 0.75); backdrop-filter: blur(8px); font-size: 0.7rem; font-weight: 750; }
+  .clip__body { position: relative; padding: 12px 14px 14px; background: var(--panel); }
+  .clip__body strong { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 0.92rem; line-height: 1.3; }
+  .clip__body small { display: block; margin-top: 4px; color: var(--muted); font-size: 0.76rem; }
+
+  /* CTA */
+  .cta { display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 40px; padding: clamp(32px, 5vw, 64px); border: 1px solid rgba(242, 154, 46, 0.35); border-radius: 28px; background: radial-gradient(700px 400px at 100% 0%, rgba(242, 154, 46, 0.2), transparent 60%), radial-gradient(500px 300px at 0% 100%, rgba(41, 170, 161, 0.16), transparent 60%), var(--panel); }
+  .cta p { max-width: 560px; margin: 18px 0 0; color: var(--muted); font-size: 1.06rem; }
+  .cta__actions { display: grid; }
+
+  @media (max-width: 1100px) { .episodes { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 900px) {
+    .ph__grid, .cta { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .episodes { grid-template-columns: 1fr; }
+    .ph__stats { gap: 18px; }
+  }
+</style>

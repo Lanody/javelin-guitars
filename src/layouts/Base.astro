@@ -1,0 +1,193 @@
+---
+import '@fontsource-variable/inter/wght.css';
+import '../styles/global.css';
+import '../styles/modernize.css';
+import Icon from '../components/Icon.astro';
+import Monogram from '../components/Monogram.astro';
+import Lightbox from '../components/Lightbox.astro';
+import Consent from '../components/Consent.astro';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import { CART_URL, categoryUrl } from '../lib/shop';
+import { BUSINESS } from '../lib/seo';
+import { isDisabledPath } from '../data/disabled-pages';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** page specific CSS (migrated pages) */
+  css?: string;
+  /** social preview image (absolute path), defaults to /og-default.jpg */
+  image?: string;
+  imageAlt?: string;
+  ogType?: 'website' | 'product' | 'article';
+  lightbox?: boolean;
+  noindex?: boolean;
+  jsonLd?: object | (object | null)[];
+  /** LCP image to preload */
+  preload?: { avif?: string; srcset: string; sizes: string };
+}
+const {
+  title,
+  description = 'Javelin Guitars aus Siegen: modulare Frässchablonen, Gitarrenbau-Werkzeuge, Bausätze und individuell gefertigte E-Gitarren und E-Bässe.',
+  css, image = '/og-default.jpg', imageAlt = 'Javelin Guitars – Gitarrenbau aus Siegen', ogType = 'website',
+  lightbox = false, noindex = false, jsonLd, preload,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const path = Astro.url.pathname;
+const year = new Date().getFullYear();
+const ld = (Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).filter(Boolean);
+
+const nav = [
+  { href: '/gitarren/', label: 'Gitarren' },
+  { href: '/baesse/', label: 'Bässe' },
+  { href: '/modelle/', label: 'Modelle' },
+  { href: '/werkzeuge/', label: 'Werkzeuge' },
+  { href: '/kurse/', label: 'Kurse' },
+  { href: '/podcast/', label: 'Podcast' },
+  { href: '/ueber-javelin/', label: 'Über Javelin' },
+].filter((item) => !isDisabledPath(item.href));
+const social = [
+  { href: BUSINESS.social.instagram, icon: 'instagram', label: 'Instagram' },
+  { href: BUSINESS.social.youtube, icon: 'youtube', label: 'YouTube' },
+  { href: BUSINESS.social.facebook, icon: 'facebook', label: 'Facebook' },
+] as const;
+const isActive = (href: string) => path === href || (href !== '/' && path.startsWith(href));
+---
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+  <meta name="theme-color" content="#0b0e0e" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+  {preload && (
+    preload.avif
+      ? <link rel="preload" as="image" type="image/avif" imagesrcset={preload.avif} imagesizes={preload.sizes} fetchpriority="high" />
+      : <link rel="preload" as="image" imagesrcset={preload.srcset} imagesizes={preload.sizes} fetchpriority="high" />
+  )}
+
+  <meta property="og:type" content={ogType} />
+  <meta property="og:locale" content="de_DE" />
+  <meta property="og:site_name" content="Javelin Guitars" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={new URL(image, Astro.site)} />
+  <meta property="og:image:alt" content={imageAlt} />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  {css && <style is:inline set:html={css} />}
+  {ld.map((data) => <script type="application/ld+json" is:inline set:html={JSON.stringify(data)} />)}
+  <!-- Chromium: render internal pages in the background when a link is hovered → instant navigation -->
+  <script type="speculationrules" is:inline set:html={JSON.stringify({ prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.json' } }] }, eagerness: 'moderate' }] })} />
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+  <header class="hdr">
+    <div class="hdr__in wrap">
+      <a class="hdr__logo" href="/" aria-label="Javelin Guitars – Startseite">
+        <Monogram size={40} class="hdr__mark" />
+        <img src="/logo.webp" width="400" height="200" alt="Javelin Guitars" />
+      </a>
+      <nav class="hdr__nav" id="site-menu" aria-label="Hauptmenü">
+        <ul>
+          {nav.map((item) => <li><a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>)}
+        </ul>
+        <div class="hdr__social">
+          {social.map((s) => <a class="icon-btn" href={s.href} rel="noopener" aria-label={s.label}><Icon name={s.icon} size={18} /></a>)}
+        </div>
+      </nav>
+      <div class="hdr__actions">
+        <a class="icon-btn" href={CART_URL} aria-label="Warenkorb"><Icon name="cart" size={19} /></a>
+        <a class="btn hdr__shop" href="/shop/">Shop</a>
+        <button class="icon-btn hdr__burger" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menü">
+          <Icon name="menu" size={22} />
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="inhalt">
+    <slot />
+  </main>
+
+  <footer class="ftr">
+    <div class="ftr__slogan wrap" aria-hidden="true">Hirn aus – <span>Fräse an!</span></div>
+    <div class="ftr__grid wrap">
+      <div class="ftr__brand">
+        <div class="ftr__logo"><Monogram size={58} class="ftr__mark" /><img src="/logo.webp" width="400" height="200" alt="Javelin Guitars" loading="lazy" /></div>
+        <p>Modulare Frässchablonen, Werkzeuge und Bausätze – und Gitarren und Bässe nach Maß. Handgefertigt in Siegen.</p>
+        <div class="ftr__social">
+          {social.map((s) => <a class="icon-btn" href={s.href} rel="noopener" aria-label={s.label}><Icon name={s.icon} size={18} /></a>)}
+        </div>
+      </div>
+      <div>
+        <h2>Shop</h2>
+        <ul>
+          <li><a href="/shop/">Shop-Übersicht</a></li>
+          <li><a href={categoryUrl('schablonen')}>Frässchablonen</a></li>
+          <li><a href={categoryUrl('werkzeuge')}>Werkzeuge</a></li>
+          <li><a href={categoryUrl('bausaetze')}>Bausätze</a></li>
+          <li><a href={categoryUrl('instrumente')}>Instrumente</a></li>
+          <li><a href={categoryUrl('zubehoer')}>Zubehör</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Werkstatt</h2>
+        <ul>
+          <li><a href="/gitarren/">E-Gitarren nach Maß</a></li>
+          <li><a href="/baesse/">E-Bässe nach Maß</a></li>
+          <li><a href="/modelle/">Korpusmodelle</a></li>
+          {!isDisabledPath('/kurse/') && <li><a href="/kurse/">Gitarrenbau-Kurse</a></li>}
+          <li><a href="/podcast/">Podcast „Irgendwas mit Gitarren!“</a></li>
+          <li><a href="/ueber-javelin/">Über Javelin</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Rechtliches</h2>
+        <ul>
+          <li><a href="/impressum/">Impressum</a></li>
+          <li><a href="/datenschutzerklaerung/">Datenschutz</a></li>
+          <li><a href="/agb/">AGB</a></li>
+          <li><a href="/widerrufsbelehrung/">Widerrufsbelehrung</a></li>
+          {import.meta.env.PUBLIC_GA_ID && <li><button type="button" class="linklike" data-consent-open>Cookie-Einstellungen</button></li>}
+        </ul>
+      </div>
+      <div>
+        <h2>Kontakt</h2>
+        <address>
+          <strong>{BUSINESS.legalName}</strong><br />
+          {BUSINESS.address.street}<br />{BUSINESS.address.zip} {BUSINESS.address.city}<br />
+          <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a><br />
+          <a href={`tel:${BUSINESS.phone.replace(/\s/g, '')}`}>{BUSINESS.phoneDisplay}</a>
+        </address>
+      </div>
+    </div>
+    <div class="ftr__bottom wrap">
+      <span>© {year} Javelin Guitars · Handgefertigt in Siegen</span>
+      <span>Alle Preise inkl. MwSt., zzgl. Versandkosten</span>
+    </div>
+  </footer>
+
+  {lightbox && <Lightbox />}
+  <Consent />
+
+  <script>
+    const toggle = document.querySelector<HTMLButtonElement>('.hdr__burger');
+    toggle?.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      document.documentElement.classList.toggle('nav-open', open);
+    });
+  </script>
+</body>
+</html>

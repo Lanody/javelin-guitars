@@ -1,0 +1,24 @@
+{
+  "name": "javelin-astro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-shop.mjs && node scripts/site-images.mjs && node scripts/sync-youtube.mjs",
+    "sync:youtube": "node scripts/sync-youtube.mjs",
+    "migrate": "node scripts/migrate-pages.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "audit": "node scripts/seo-audit.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/inter": "^5.3.1",
+    "astro": "^7.3.8",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

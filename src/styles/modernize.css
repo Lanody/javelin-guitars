@@ -1,0 +1,36 @@
+/*
+  Modernization layer for the pages taken over from WordPress (shop: jg2-*, guitars/basses: g-*,
+  tools: w-*, courses: c-*, about: a-*). Brings them in line with the new landing page
+  (rounded corners, pill buttons with gradient) without rewriting their markup.
+*/
+:root { --g-radius: 16px; --w-radius: 16px; --c-radius: 16px; --a-radius: 16px; --jg2-r: 16px; }
+
+:is(.g-btn, .w-btn, .c-btn, .a-btn, .jg2-btn) {
+  border-radius: 999px !important;
+  border-color: transparent !important;
+  background: var(--grad) !important;
+  color: #1a1209 !important;
+  font-size: 0.9rem !important;
+  font-weight: 750 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  box-shadow: 0 10px 30px -10px rgba(242, 154, 46, 0.6);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s !important;
+}
+:is(.g-btn, .w-btn, .c-btn, .a-btn, .jg2-btn):hover { transform: translateY(-2px); filter: none !important; }
+:is(.g-btn--ghost, .w-btn--ghost, .c-btn--ghost, .a-btn--ghost) {
+  border-color: var(--line-strong) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: var(--ink) !important;
+  box-shadow: none;
+}
+
+/* Cards and panels */
+:is(.jg2-category, .jg2-hero__aside, .jg2-cta__box, .jg2-empty, .w-card, .a-card, .g-line, .g-step, .w-step, .c-step, .g-formula, .c-form-card) { border-radius: 18px !important; }
+:is(.jg2-shortcuts a, .jg2-cta__box a) { border-radius: 12px !important; }
+.jg2-filterbar { border-radius: 999px; }
+.jg2-searchbox { overflow: hidden; border-radius: 999px !important; padding-left: 10px !important; }
+.jg2-searchbox button { border-radius: 999px !important; background: var(--grad) !important; color: #1a1209 !important; text-transform: none !important; letter-spacing: 0.01em !important; font-weight: 750 !important; }
+:is(.g-faq, .w-faq, .c-faq) details { border-radius: 14px; }
+.jg2-category { transition: transform 0.35s var(--ease), border-color 0.25s; }
+.jg2-category:hover { transform: translateY(-4px); border-color: rgba(242, 154, 46, 0.5) !important; }
