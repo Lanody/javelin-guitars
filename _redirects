@@ -1,0 +1,11 @@
+# Alte WordPress-URLs → neue Seiten (Format für Netlify / Cloudflare Pages)
+/startseite/   /                        301
+/blog/         /                        301
+# Kurse-Seite vorübergehend deaktiviert (src/data/disabled-pages.ts): 302, damit
+# Google die alte URL behält. Beim Reaktivieren die /kurse/-Zeile löschen und
+# /newsletter/ wieder auf /kurse/#interesse (301) zeigen lassen.
+/kurse/        /                        302
+/newsletter/   /                        302
+/sample-page/  /                        301
+/shop/page/*   /produkte/               301
+/product/*     /produkt/:splat          301
