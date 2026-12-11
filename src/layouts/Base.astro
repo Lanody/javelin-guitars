@@ -96,7 +96,8 @@ const isActive = (href: string) => path === href || (href !== '/' && path.starts
     <div class="hdr__in wrap">
       <a class="hdr__logo" href="/" aria-label="Javelin Guitars – Startseite">
         <Monogram size={40} class="hdr__mark" />
-        <img src="/logo.webp" width="400" height="200" alt="Javelin Guitars" />
+        <!-- alt="" : the link already carries aria-label; a visible alt text would flash orange (a:hover) while the new page loads -->
+        <img src="/logo.webp" width="400" height="200" alt="" />
       </a>
       <nav class="hdr__nav" id="site-menu" aria-label="Hauptmenü">
         <ul>
